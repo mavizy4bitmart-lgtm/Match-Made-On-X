@@ -1,4 +1,4 @@
-# CLAUDE.md: Project Rules for SeriousMatch
+# CLAUDE.md: Project Rules for MatchMadeOnX
 
 ## Project Summary
 
