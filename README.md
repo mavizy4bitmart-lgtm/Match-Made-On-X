@@ -1,4 +1,4 @@
-# SeriousMatch
+# MatchMadeOnX
 
 A dating web app for people who are ready for a committed relationship that leads to marriage. Open to every faith, culture, and worldview.
 
