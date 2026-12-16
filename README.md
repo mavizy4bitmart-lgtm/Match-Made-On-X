@@ -26,7 +26,7 @@ Adults (18+) who:
 - [x] Accounts, login, email verification
 - [x] Detailed profile (values, worldview, goals, deal-breakers)
 - [x] Account deletion
-- [ ] Readiness onboarding questionnaire
+- [x] Readiness onboarding questionnaire
 - [ ] Compatibility matching engine
 - [ ] Messaging between mutual matches
 - [ ] Safety tools (report, block, photo/ID verification)

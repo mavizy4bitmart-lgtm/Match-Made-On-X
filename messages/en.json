@@ -10,7 +10,8 @@
   "AppPage": {
     "title": "Your profile is ready",
     "body": "Your matches will appear here.",
-    "profile": "View or edit your profile"
+    "profile": "View or edit your profile",
+    "readiness": "View or update your readiness answers"
   },
   "Profile": {
     "title": "Your profile",
@@ -176,6 +177,94 @@
       "cityInvalid": "Enter only the name of your city or region, without an address or postcode.",
       "consentRequired": "We can't save these answers unless you agree.",
       "invalid": "This value isn't valid."
+    }
+  },
+  "Readiness": {
+    "title": "Your readiness answers",
+    "onlyYou": "Only you can see these answers.",
+    "profile": "Go to your profile",
+    "form": {
+      "title": "Are you ready for marriage?",
+      "intro": "Seven short questions, so that everyone you meet here is looking for the same kind of commitment. There is no score. Please answer honestly.",
+      "reconfirm": "It has been {months} months or more since you answered. Please check that your answers are still true, change any that aren't, and submit them again.",
+      "privacy": "Your answers decide whether you can enter matching. For now, only you can see them.",
+      "waitNotice": "Please check your answers before you submit. If they don't fit what matching is for, you can answer again after {days} days.",
+      "submit": "Submit my answers"
+    },
+    "ready": {
+      "title": "You're ready for matching",
+      "body": "Thank you. If something in your life changes, please update your answers.",
+      "continue": "Continue",
+      "update": "Update your answers"
+    },
+    "notYet": {
+      "title": "Thank you for being honest",
+      "body": "Matching isn't open to you right now. This isn't a judgement of you. Here is why:",
+      "kept": "We've kept your account and profile. You can edit your profile or delete your account at any time.",
+      "retakeAt": "You can answer again from <date></date>.",
+      "retake": "Answer the questions again"
+    },
+    "reasons": {
+      "separated": "You told us you're separated. Matching is for people who are legally free to marry, so it isn't open to you yet. You're welcome back once your divorce or annulment is final.",
+      "notFree": "Matching is for people who are single and legally free to marry. You're welcome back if that changes.",
+      "notSure": "You're not sure yet what you're looking for, and that's fine. Matching is for people who already know they want marriage, or a relationship that may lead to it.",
+      "notExclusive": "You told us you're not ready for an exclusive relationship. People here expect to focus on one person once they're matched.",
+      "standardsNotAccepted": "You didn't agree to the community standards. Everyone in matching needs to, because they keep people safe."
+    },
+    "questions": {
+      "currentStatus": "What is your current status?",
+      "relationshipGoal": "What are you looking for?",
+      "marriageTimeline": "When do you hope to marry?",
+      "readyForExclusivity": "Are you ready for an exclusive relationship when you're matched?",
+      "familyInvolvement": "How involved will your family be in choosing your partner?",
+      "premaritalCounseling": "Are you open to premarital counseling or preparation?",
+      "acceptsStandards": "Do you agree to the community standards?"
+    },
+    "standardsTitle": "Community standards",
+    "standards": {
+      "honesty": "Be honest about who you are and what you want.",
+      "respect": "Treat everyone with respect, whatever their faith, culture, or background.",
+      "noCasualDating": "Don't use MatchMadeOnX for casual dating.",
+      "noMoneyRequests": "Never ask anyone you meet here for money."
+    },
+    "options": {
+      "currentStatus": {
+        "SINGLE": "Single and legally free to marry",
+        "SEPARATED": "Separated",
+        "OTHER": "Other"
+      },
+      "relationshipGoal": {
+        "MARRIAGE": "Marriage",
+        "LONG_TERM": "A long-term relationship that may lead to marriage",
+        "NOT_SURE": "Not sure yet"
+      },
+      "marriageTimeline": {
+        "WITHIN_1_YEAR": "Within 1 year",
+        "ONE_TO_TWO_YEARS": "In 1–2 years",
+        "TWO_TO_THREE_YEARS": "In 2–3 years",
+        "NO_SET_TIMELINE": "No set timeline"
+      },
+      "readyForExclusivity": {
+        "YES": "Yes",
+        "NO": "No"
+      },
+      "familyInvolvement": {
+        "NOT_INVOLVED": "Not involved",
+        "SOMEWHAT": "Somewhat involved",
+        "VERY": "Very involved"
+      },
+      "premaritalCounseling": {
+        "YES": "Yes",
+        "NO": "No",
+        "MAYBE": "Maybe"
+      },
+      "acceptsStandards": {
+        "YES": "I agree",
+        "NO": "I don't agree"
+      }
+    },
+    "fieldErrors": {
+      "choiceRequired": "Choose an answer."
     }
   },
   "TermsPage": {

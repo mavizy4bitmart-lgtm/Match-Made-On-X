@@ -15,6 +15,27 @@ To add one, copy this shape:
 
 ---
 
+## 2026-12-16: Who can enter matching
+
+**What:** People must be single and legally free to marry, want marriage or a long-term relationship that may lead to it, be ready for exclusivity, and agree to the community standards. Timeline, family involvement, and counseling never count. The rule is `findGateFailures` in `src/lib/readiness/gate.ts`, apart from any matching score. People see every reason they didn't pass.
+**Separated people don't pass:** They are usually still legally married, what separation means varies by country, and we can't verify it. They get their own message, because their situation is often temporary.
+**Alternatives:** Letting separated people in with a label, which needs answers shown to others. Asking for an expected divorce date, which is more personal data we can't verify.
+**Trade-offs:** Someone whose divorce becomes final during the 30-day wait must still wait it out. Answers are self-declared, and telling people the reasons makes the gate easier to game.
+
+## 2026-12-16: Whether someone passes is worked out, not stored
+
+**What:** The `readiness` table holds only the latest answers and when they were given. Pass, fail, waiting, and reconfirming are worked out from those on every visit, in `src/lib/readiness/status.ts`.
+**Why:** The result can't disagree with the answers, and a change to the rules applies to everyone at once.
+**Alternatives:** Storing the result, which is easier to query but goes stale. Keeping every attempt, which helps against gaming but stores more about people we turned away.
+**Revisit when:** Matching needs to find everyone who passes with one database query.
+
+## 2026-12-16: Readiness waiting and reconfirmation periods
+
+**What:** Answers that don't pass can't be changed for 30 days, even if the person had passed before. Answers that pass must be reconfirmed after 12 months, and `/app` is closed until they are. Every submission restarts both periods.
+**Why:** Without the wait, people could change answers until they pass. Closing `/app` keeps the promise that everyone in matching is ready now.
+**Because of the wait:** The standards are an "I agree / I don't agree" question instead of a checkbox, so that a missed box is a form error and not a 30-day wait. The form also explains the wait before people submit.
+**Trade-off:** Deleting the account and signing up again avoids the wait. Preventing that would mean keeping data about deleted users.
+
 ## 2026-12-16: Sensitive answers live in their own tables, with consent
 
 **What:** Faith and "who I want to meet" each have a table whose consent date and wording version are mandatory. Withdrawing consent deletes the row. "Who I want to meet" counts as sensitive because, with gender, it can reveal sexual orientation.

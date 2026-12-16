@@ -1,6 +1,10 @@
 import type { Page } from "@playwright/test";
 import messages from "../messages/en.json";
-import { addCompleteProfile, findProfile } from "./support/database";
+import {
+  addCompleteProfile,
+  addReadiness,
+  findProfile,
+} from "./support/database";
 import {
   button,
   expect,
@@ -56,12 +60,13 @@ async function logInWithProfile(page: Page, name: string): Promise<string> {
   const email = newEmail();
   await signUpAndVerify(page, email);
   await addCompleteProfile(email, name);
+  await addReadiness(email);
   await logIn(page, email);
   await expectHeading(page, messages.AppPage.title);
   return email;
 }
 
-test("create a profile section by section, then reach /app", async ({
+test("create a profile section by section, then reach the questionnaire", async ({
   page,
 }) => {
   const email = await logInAsNewUser(page);
@@ -120,7 +125,7 @@ test("create a profile section by section, then reach /app", async ({
   await expectSaved(page);
 
   await page.getByRole("link", { name: t.continue, exact: true }).click();
-  await expectHeading(page, messages.AppPage.title);
+  await expectHeading(page, messages.Readiness.form.title);
 
   expect(await findProfile(email)).toMatchObject({
     displayName: "أمارا",
