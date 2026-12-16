@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseEnv, PLACEHOLDER_SECRET } from "@/lib/env";
+import { parseEnv, parseSeedEnv, PLACEHOLDER_SECRET } from "@/lib/env";
 
 const local = {
   DATABASE_URL: "postgresql://user:password@localhost:5432/database",
@@ -79,5 +79,46 @@ describe("parseEnv outside localhost", () => {
     expect(() =>
       parseEnv({ ...deployed, BETTER_AUTH_URL: "http://matchmadeonx.example" }),
     ).toThrow("BETTER_AUTH_URL must use https");
+  });
+});
+
+describe("parseSeedEnv", () => {
+  const seed = { ...local, SEED_DEMO_PASSWORD: "only-for-this-test" };
+
+  it("returns the demo password on localhost", () => {
+    expect(parseSeedEnv(seed)).toEqual({
+      SEED_DEMO_PASSWORD: "only-for-this-test",
+    });
+  });
+
+  it("names the password when it is missing", () => {
+    expect(() => parseSeedEnv(local)).toThrow("SEED_DEMO_PASSWORD is missing");
+  });
+
+  it("rejects a password the app wouldn't accept, without revealing it", () => {
+    const env = { ...seed, SEED_DEMO_PASSWORD: "hunter2" };
+
+    expect(() => parseSeedEnv(env)).toThrow(
+      "SEED_DEMO_PASSWORD must be at least 12 characters",
+    );
+    expect(() => parseSeedEnv(env)).not.toThrow("hunter2");
+  });
+
+  it.each([
+    "postgresql://user:password@db.example.com:5432/database",
+    "postgresql://user:password@localhost.example.com:5432/database",
+    "postgresql://user:password@localhost:5432/database?host=db.example.com",
+  ])("refuses a database on another computer: %s", (DATABASE_URL) => {
+    expect(() => parseSeedEnv({ ...seed, DATABASE_URL })).toThrow(
+      "on localhost",
+    );
+  });
+
+  it("refuses an app on another computer", () => {
+    const BETTER_AUTH_URL = "https://matchmadeonx.example";
+
+    expect(() => parseSeedEnv({ ...seed, BETTER_AUTH_URL })).toThrow(
+      "localhost",
+    );
   });
 });

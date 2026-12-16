@@ -3,18 +3,29 @@ import { Faith, Gender } from "@/generated/prisma/enums";
 import {
   aboutSchema,
   basicsSchema,
+  dealBreakersSchema,
   faithSchema,
   familySchema,
   preferencesSchema,
   seekingSchema,
 } from "@/lib/profile/validation";
+import { areCompatible } from "@/lib/matching/filters";
+import { toMatchPerson } from "@/lib/matching/person";
+import { isComplete } from "@/lib/profile/completeness";
 import { findGateFailures } from "@/lib/readiness/gate";
-import { DEMO_PROFILES } from "./demo-profiles";
+import { getReadiness } from "@/lib/readiness/status";
+import { toAccount } from "./demo-account";
+import {
+  DEMO_LOGIN,
+  DEMO_OUTSIDE_MATCHING,
+  DEMO_PEOPLE,
+  DEMO_PROFILES,
+} from "./demo-profiles";
 
 const yesNo = (value: boolean) => (value ? "YES" : "NO");
 
 describe("demo profiles", () => {
-  it.each(DEMO_PROFILES)(
+  it.each([...DEMO_PROFILES, DEMO_LOGIN])(
     "$id follows the app's own rules",
     ({ plain, seeking, faith, readiness }) => {
       basicsSchema.parse(plain);
@@ -36,10 +47,44 @@ describe("demo profiles", () => {
     },
   );
 
-  it.each(DEMO_PROFILES)("$id is clearly fake", ({ id, plain }) => {
-    expect(id).toMatch(/^demo-\d\d$/);
+  it("has a login with valid deal-breakers", () => {
+    dealBreakersSchema.parse(DEMO_LOGIN.plain);
+  });
+
+  it.each(DEMO_PEOPLE)("$id is clearly fake", ({ id, email, plain }) => {
+    expect(id).toMatch(/^demo-/);
+    expect(email).toMatch(/^demo(-\d\d)?@example\.test$/);
     expect(plain.displayName).toMatch(/^Demo /);
-    expect(plain.aboutMe).toContain("demo profile, not a real person");
+    if (plain.aboutMe) {
+      expect(plain.aboutMe).toContain("demo profile, not a real person");
+    }
+  });
+
+  it("never share an ID or email", () => {
+    for (const key of ["id", "email"] as const) {
+      const values = new Set(DEMO_PEOPLE.map((person) => person[key]));
+      expect(values.size).toBe(DEMO_PEOPLE.length);
+    }
+  });
+
+  it.each(["waiting", "mayRetake", "reconfirm", "unanswered"] as const)(
+    "include someone kept out of matching only by readiness: %s",
+    (status) => {
+      const person = DEMO_OUTSIDE_MATCHING[status];
+      const account = toAccount(person);
+      expect(getReadiness(account.readiness).status).toBe(status);
+      expect(toMatchPerson(account)).toBeNull();
+
+      const { readiness } = DEMO_LOGIN;
+      const ready = toMatchPerson(toAccount({ ...person, readiness }))!;
+      const login = toMatchPerson(toAccount(DEMO_LOGIN))!;
+      expect(areCompatible(login, ready)).toBe(true);
+    },
+  );
+
+  it("include someone with an unfinished profile", () => {
+    const { profile } = toAccount(DEMO_OUTSIDE_MATCHING.unfinishedProfile);
+    expect(isComplete(profile)).toBe(false);
   });
 
   it("are varied", () => {
