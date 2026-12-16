@@ -15,9 +15,61 @@ To add one, copy this shape:
 
 ---
 
-## 2026-12-16: Better Auth for login (not installed yet)
+## 2026-12-16: Accounts use Server Actions, with no public Better Auth route
 
-**What:** Use Better Auth when login is built. Nothing is installed until then.
+**What:** Forms call our own Server Actions, which validate, rate-limit, and then call Better Auth on the server. We don't add its usual `/api/auth` route.
+**Why:** That route would let anyone skip our validation and limits. Better Auth's built-in limits count only by IP address and don't apply to calls made on the server.
+**Alternatives:** Better Auth's browser client with the `/api/auth` route. Less code of ours, but every rule would have to be repeated in its hooks.
+**Revisit when:** We add social login or a mobile app; both need the route.
+
+## 2026-12-16: Sessions last 7 days and are not extended
+
+**What:** People log in again every 7 days. A password reset ends all their sessions.
+**Why:** A lost or shared device stays logged in for a limited time, and the app holds sensitive data.
+**Alternatives:** 30 days, extended on each visit. More convenient, less safe.
+
+## 2026-12-16: Rate-limit counts are stored in the database
+
+**What:** Attempts are counted per email and per IP address in the `rate_limit` table. Limits are in `src/lib/rate-limit.ts`. Keys are keyed hashes, so the table can't be read back as emails or addresses.
+**Why:** Counts survive deploys and are shared between servers.
+**Alternatives:** Memory (faster, but resets on every deploy). Redis (another service to run).
+**Trade-offs:** Someone can block another person's login for up to 15 minutes by using up their attempts. The IP address is the last `x-forwarded-for` entry, which assumes exactly one trusted proxy.
+**Revisit when:** We choose a host (check the IP rule), or traffic makes the queries a burden.
+
+## 2026-12-16: No magic-link login for now
+
+**What:** Login is by email and password only.
+**Why:** Magic links make every login depend on email delivery, and we have no email service yet.
+**Revisit when:** A real email service is running reliably.
+
+## 2026-12-16: Strict 18+ check
+
+**What:** "Today" is the date in the last time zone to reach it (UTC-12), and people born on Feb 29 turn 18 on Mar 1. The sign-up action checks this, and so does a hook on every new account.
+**Why:** We don't know a person's time zone, and nobody under 18 may join.
+**Trade-off:** Some people must wait up to about a day after their birthday starts.
+**Alternatives:** The server's own date (lets some people in hours early). Storing only "is over 18" (less data, but no evidence of the check, and profiles will need age).
+
+## 2026-12-16: Our own record of verification links
+
+**What:** Each verification link is recorded, hashed, and deleted on use. The link opens a page with a button instead of confirming immediately.
+**Why:** Better Auth's links are signed but not recorded, so a second use still reports success. The button is there because email security scanners open links, which would use them up.
+**Watch out:** This relies on Better Auth's `internalAdapter`. The browser tests for used and expired links will catch a change in it.
+
+## 2026-12-16: Emails go to the console or a file, on localhost only
+
+**What:** `EMAIL_TRANSPORT` is `console` for development and `file` for browser tests. The server won't start with either unless `BETTER_AUTH_URL` is a localhost address.
+**Why:** Both leave working links in plain text. The check uses the address, not `NODE_ENV`, because the browser tests run a production build. Tests read files from disk, so there is no test page or endpoint to expose.
+**Consequence:** The app can't be deployed until a real email service is added.
+**Alternatives:** A test-only API route (dangerous if ever exposed). A local mail server (another service to run).
+
+## 2026-12-16: Prisma client generated as CommonJS
+
+**What:** `moduleFormat = "cjs"` in `prisma/schema.prisma`.
+**Why:** Playwright loads TypeScript as CommonJS and can't read the default format, and the tests use the client to check the database.
+
+## 2026-12-16: Better Auth for login
+
+**What:** Use Better Auth, pinned to 1.7.30, with its built-in Prisma adapter.
 **Why:** It is the library named in `CLAUDE.md`. It stores accounts in our own PostgreSQL database through Prisma.
 **Alternatives:** Auth.js, which an earlier README listed.
 
@@ -52,11 +104,12 @@ To add one, copy this shape:
 **Why:** Problems surface immediately instead of on a user's first request. Builds don't need real secrets.
 **Alternatives:** Checking in `next.config.ts`, which would also run during builds and so require secrets there.
 
-## 2026-12-16: Browser tests run in CI, without a database
+## 2026-12-16: Browser tests run against a production build and their own database
 
-**What:** CI runs the Playwright test in Chromium against the production build.
-**Why:** It adds only two steps, and it catches problems that unit tests can't. Nothing the tests load uses the database yet.
-**Revisit when:** The first table exists. Add a PostgreSQL service to the workflow then.
+**What:** Locally and in CI, Playwright tests a production build on port 3100, using a database named like the main one plus `_e2e`.
+**Why:** Tests never touch development data, can run while `npm run dev` is open, and behave the same in both places.
+**Trade-off:** Local runs build first, so they start more slowly.
+**Alternatives:** Testing the development server, as we did before there was a database.
 
 ## 2026-12-16: No AGENTS.md from Next.js
 

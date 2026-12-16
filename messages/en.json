@@ -3,6 +3,104 @@
     "title": "MatchMadeOnX"
   },
   "HomePage": {
-    "title": "Meet someone who is ready for marriage, too."
+    "title": "Meet someone who is ready for marriage, too.",
+    "signUp": "Sign up",
+    "logIn": "Log in"
+  },
+  "AppPage": {
+    "title": "You're logged in",
+    "body": "Your profile and matches will appear here."
+  },
+  "TermsPage": {
+    "title": "Terms",
+    "body": "The Terms will be published here before MatchMadeOnX opens."
+  },
+  "PrivacyPage": {
+    "title": "Privacy Policy",
+    "body": "The Privacy Policy will be published here before MatchMadeOnX opens."
+  },
+  "Auth": {
+    "email": "Email",
+    "password": "Password",
+    "newPassword": "New password",
+    "passwordHint": "At least {min} characters. A few unrelated words work well.",
+    "logOut": "Log out",
+    "signUp": {
+      "title": "Create your account",
+      "dateOfBirth": "Date of birth",
+      "dateOfBirthHint": "You must be {age} or older. We don't show this date to other people.",
+      "terms": "I accept the <terms>Terms</terms> and <privacy>Privacy Policy</privacy> (links open in a new tab)",
+      "submit": "Sign up",
+      "haveAccount": "Already have an account? <link>Log in</link>"
+    },
+    "checkEmail": {
+      "title": "Check your email",
+      "body": "We've sent you an email with the next step. If you're new here, its link works for 24 hours.",
+      "help": "No email? Check your spam folder, or <link>log in</link> to send it again."
+    },
+    "verifyEmail": {
+      "title": "Confirm your email",
+      "body": "Confirm that this email address is yours.",
+      "submit": "Confirm my email",
+      "success": "Your email is confirmed.",
+      "continue": "Continue",
+      "help": "Need a new link? <link>Log in</link> to send another."
+    },
+    "verifyRequired": {
+      "title": "Confirm your email to continue",
+      "body": "We sent a link to {email}. Open it to finish setting up your account.",
+      "submit": "Send the email again",
+      "success": "We've sent you a new link. It works for 24 hours."
+    },
+    "logIn": {
+      "title": "Log in",
+      "submit": "Log in",
+      "forgotPassword": "Forgot your password?",
+      "noAccount": "New here? <link>Create an account</link>",
+      "passwordChanged": "Your password has been changed. Log in with the new one."
+    },
+    "forgotPassword": {
+      "title": "Reset your password",
+      "body": "Enter your email and we'll send you a link to choose a new password.",
+      "submit": "Send the link",
+      "success": "If an account uses that email, we've sent it a link. The link works for 1 hour.",
+      "backToLogIn": "Back to log in"
+    },
+    "resetPassword": {
+      "title": "Choose a new password",
+      "body": "This logs you out on every device.",
+      "submit": "Change password",
+      "newLink": "Request a new link"
+    },
+    "fieldErrors": {
+      "emailInvalid": "Enter an email address, like name@example.com.",
+      "passwordRequired": "Enter your password.",
+      "passwordTooShort": "Use at least 12 characters.",
+      "passwordTooLong": "Use 128 characters or fewer.",
+      "dateInvalid": "Enter your full date of birth.",
+      "termsRequired": "Accept the Terms and Privacy Policy to continue.",
+      "invalid": "This value isn't valid."
+    },
+    "formErrors": {
+      "underage": "You must be 18 or older to use MatchMadeOnX.",
+      "wrongCredentials": "That email and password don't match.",
+      "tooManyAttempts": "Too many attempts. Wait a while, then try again.",
+      "linkInvalid": "This link has expired or was already used.",
+      "unexpected": "Something went wrong. Please try again."
+    }
+  },
+  "Email": {
+    "verifyEmail": {
+      "subject": "Confirm your email for MatchMadeOnX",
+      "body": "Welcome to MatchMadeOnX.\n\nOpen this link to confirm your email address:\n{url}\n\nThe link works once, for 24 hours.\n\nIf you didn't sign up, ignore this email and don't open the link."
+    },
+    "accountExists": {
+      "subject": "You already have a MatchMadeOnX account",
+      "body": "Someone tried to sign up for MatchMadeOnX with this email address, but it already has an account.\n\nIf this was you, log in as usual. If you forgot your password, reset it here:\n{url}\n\nIf this wasn't you, you can ignore this email. Nothing has changed."
+    },
+    "resetPassword": {
+      "subject": "Reset your MatchMadeOnX password",
+      "body": "Open this link to choose a new password:\n{url}\n\nThe link works once, for 1 hour.\n\nIf you didn't ask for this, ignore this email. Your password stays the same."
+    }
   }
 }

@@ -1,8 +1,95 @@
 generator client {
-  provider = "prisma-client"
-  output   = "../src/generated/prisma"
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  // Playwright loads TypeScript as CommonJS and can't read the default format.
+  moduleFormat = "cjs"
 }
 
 datasource db {
   provider = "postgresql"
+}
+
+// User, Session, Account, and Verification follow the shape Better Auth requires.
+// Columns it needs but we deliberately leave empty are marked "unused".
+
+model User {
+  id            String   @id
+  email         String   @unique
+  emailVerified Boolean  @default(false)
+  name          String // unused until profiles exist
+  image         String? // unused
+  createdAt     DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt     DateTime @updatedAt @db.Timestamptz(3)
+
+  // A calendar date with no time or time zone.
+  dateOfBirth     DateTime @db.Date
+  termsAcceptedAt DateTime @db.Timestamptz(3)
+  // The language we write emails in.
+  locale          String
+
+  sessions Session[]
+  accounts Account[]
+
+  @@map("user")
+}
+
+model Session {
+  id        String   @id
+  token     String   @unique
+  expiresAt DateTime @db.Timestamptz(3)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+  ipAddress String? // unused: always saved empty
+  userAgent String? // unused: always saved empty
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("session")
+}
+
+/// One way of logging in. Today that is only a password.
+model Account {
+  id                    String    @id
+  accountId             String
+  providerId            String
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  password              String? // a hash, never the password itself
+  accessToken           String? // unused: social login
+  refreshToken          String? // unused: social login
+  idToken               String? // unused: social login
+  accessTokenExpiresAt  DateTime? @db.Timestamptz(3) // unused: social login
+  refreshTokenExpiresAt DateTime? @db.Timestamptz(3) // unused: social login
+  scope                 String? // unused: social login
+  createdAt             DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt             DateTime  @updatedAt @db.Timestamptz(3)
+
+  @@index([userId])
+  @@map("account")
+}
+
+/// Emailed links that haven't been used yet. The identifier is a hash of the link's token.
+model Verification {
+  id         String   @id
+  identifier String
+  value      String
+  expiresAt  DateTime @db.Timestamptz(3)
+  createdAt  DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt  DateTime @updatedAt @db.Timestamptz(3)
+
+  @@index([identifier])
+  @@index([value])
+  @@map("verification")
+}
+
+/// Attempts made in the current time window. The key is a keyed hash, so it
+/// can't be read back as an email or IP address.
+model RateLimit {
+  key       String   @id
+  count     Int
+  expiresAt DateTime @db.Timestamptz(3)
+
+  @@index([expiresAt])
+  @@map("rate_limit")
 }

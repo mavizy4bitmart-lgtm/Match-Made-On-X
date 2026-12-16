@@ -8,13 +8,16 @@ function createClient(): PrismaClient {
   const { DATABASE_URL } = parseEnv(process.env);
   return new PrismaClient({
     adapter: new PrismaPg({ connectionString: DATABASE_URL }),
+    // Longer formats quote the query's values, which would put personal data in logs.
+    errorFormat: "minimal",
   });
 }
 
-export const db = globalForDb.db ?? createClient();
-
-// The dev server reloads modules on every edit. Reusing one client stops each
-// reload from opening another set of database connections.
-if (process.env.NODE_ENV !== "production") {
-  globalForDb.db = db;
+/**
+ * Created on first use, not on import: builds import every page, and they
+ * shouldn't need real settings. Kept on `globalThis` because the dev server
+ * reloads modules on every edit, and each reload would open new connections.
+ */
+export function getDb(): PrismaClient {
+  return (globalForDb.db ??= createClient());
 }

@@ -10,7 +10,8 @@ export function generateStaticParams() {
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("Metadata");
-  return { title: t("title") };
+  // Pages set their own title; the app name follows it.
+  return { title: { default: t("title"), template: `%s | ${t("title")}` } };
 }
 
 export default async function LocaleLayout({

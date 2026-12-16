@@ -27,3 +27,6 @@ blob-report/
 
 # operating system files
 .DS_Store
+
+# emails written to disk by the browser tests
+.emails/
