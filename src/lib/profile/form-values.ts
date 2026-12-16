@@ -1,3 +1,4 @@
+import { CONSENT_VERSIONS } from "./consent";
 import type { Section } from "./options";
 import type { OwnProfile } from "./profile";
 
@@ -52,6 +53,11 @@ export function toFormValues(
         faithOther: text(profile.faith?.faithOther),
         importance: text(profile.faith?.importance),
         acceptedFaiths: profile.faith?.acceptedFaiths,
+        // Asks again if the wording has changed since they agreed.
+        displayConsent:
+          profile.faith?.displayConsentVersion === CONSENT_VERSIONS.faithDisplay
+            ? "on"
+            : undefined,
       };
     case "family":
       return {
@@ -66,6 +72,12 @@ export function toFormValues(
         lookingFor: text(profile.lookingFor),
         education: text(profile.education),
         occupation: text(profile.occupation),
+      };
+    case "preferences":
+      return {
+        ageMin: profile.ageMin?.toString(),
+        ageMax: profile.ageMax?.toString(),
+        searchArea: text(profile.searchArea),
       };
     case "deal-breakers":
       return {

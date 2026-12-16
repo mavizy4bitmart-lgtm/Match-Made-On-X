@@ -12,7 +12,7 @@ export function AboutFields({ one, error }: SectionFieldsProps) {
     <>
       <TextAreaField
         label={t("fields.aboutMe")}
-        hint={t("form.textHint", { max: LIMITS.longText })}
+        hint={t("form.aboutMeHint", { max: LIMITS.longText })}
         name="aboutMe"
         dir="auto"
         required

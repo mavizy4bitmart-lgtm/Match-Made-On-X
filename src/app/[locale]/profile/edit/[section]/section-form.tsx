@@ -12,13 +12,16 @@ import { BasicsFields } from "./basics-fields";
 import { DealBreakerFields } from "./deal-breaker-fields";
 import { FaithFields } from "./faith-fields";
 import { FamilyFields } from "./family-fields";
+import { PreferencesFields } from "./preferences-fields";
 import { SeekingFields } from "./seeking-fields";
 
-/** Lists the server has already named and sorted. Each section gets only those it needs. */
+/** Names and lists that only the server can produce. Each section gets only those it needs. */
 export interface SortedOptions {
   countries?: Option[];
   languages?: Option[];
   faiths?: Option[];
+  /** The name of the region the person lives in, once they have given a country. */
+  ownRegion?: string;
 }
 
 export interface SectionFieldsProps {
@@ -39,6 +42,7 @@ const FIELDS: Record<
   faith: FaithFields,
   family: FamilyFields,
   about: AboutFields,
+  preferences: PreferencesFields,
   "deal-breakers": DealBreakerFields,
 };
 

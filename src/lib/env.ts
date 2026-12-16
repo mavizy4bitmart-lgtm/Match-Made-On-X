@@ -4,7 +4,7 @@ import { z } from "zod";
 export const PLACEHOLDER_SECRET =
   "local-development-only-secret-never-use-this-anywhere-else";
 
-const LOCAL_HOSTNAMES = new Set(["localhost", "127.0.0.1", "[::1]"]);
+export const LOCAL_HOSTNAMES = new Set(["localhost", "127.0.0.1", "[::1]"]);
 
 /** Says "is missing" for an unset variable, and `message` for a wrong one. */
 function missingOr(message: string) {

@@ -24,6 +24,11 @@ const REQUIRED: Record<Section, ReadAnswer[]> = {
     (profile) => profile.willingToRelocate,
   ],
   about: [(profile) => profile.aboutMe, (profile) => profile.lookingFor],
+  preferences: [
+    (profile) => profile.ageMin,
+    (profile) => profile.ageMax,
+    (profile) => profile.searchArea,
+  ],
   "deal-breakers": [],
 };
 
@@ -66,7 +71,35 @@ export function getCompleteness(profile: OwnProfile | null): Completeness {
       faith: statusOf("faith"),
       family: statusOf("family"),
       about: statusOf("about"),
+      preferences: statusOf("preferences"),
       "deal-breakers": statusOf("deal-breakers"),
     },
   };
+}
+
+/** A profile with every required answer. */
+export type CompleteProfile = OwnProfile & {
+  [
+    Field in
+      | "displayName"
+      | "gender"
+      | "country"
+      | "city"
+      | "relationshipHistory"
+      | "hasChildren"
+      | "wantsChildren"
+      | "willingToRelocate"
+      | "aboutMe"
+      | "lookingFor"
+      | "ageMin"
+      | "ageMax"
+      | "searchArea"
+      | "seeking"
+  ]: NonNullable<OwnProfile[Field]>;
+};
+
+export function isComplete(
+  profile: OwnProfile | null,
+): profile is CompleteProfile {
+  return getCompleteness(profile).isComplete;
 }

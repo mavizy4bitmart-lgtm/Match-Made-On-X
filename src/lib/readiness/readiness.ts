@@ -2,6 +2,7 @@ import { getLocale } from "next-intl/server";
 import { cache } from "react";
 import { Prisma } from "@/generated/prisma/client";
 import { redirect } from "@/i18n/navigation";
+import type { AppLocale } from "@/i18n/routing";
 import { requireVerifiedUser } from "@/lib/auth/session";
 import { getDb } from "@/lib/db";
 import { requireCompleteProfile } from "@/lib/profile/profile";
@@ -20,11 +21,14 @@ export const getOwnReadiness = cache(async (): Promise<SavedAnswers | null> => {
 /**
  * Call this wherever data is loaded for people who may enter matching. It
  * checks the login, the profile, and the readiness answers.
+ *
+ * Server Actions must call `requireVerifiedUser(locale)` first and pass the
+ * language here too, because they can't read the page's.
  */
-export async function requireReadiness(): Promise<void> {
-  await requireCompleteProfile();
+export async function requireReadiness(locale?: AppLocale): Promise<void> {
+  await requireCompleteProfile(locale);
   if (getReadiness(await getOwnReadiness()).status !== "ready") {
-    redirect({ href: "/readiness", locale: await getLocale() });
+    redirect({ href: "/readiness", locale: locale ?? (await getLocale()) });
   }
 }
 

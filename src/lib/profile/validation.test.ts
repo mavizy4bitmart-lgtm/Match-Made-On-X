@@ -8,6 +8,7 @@ import {
   dealBreakersSchema,
   faithSchema,
   familySchema,
+  preferencesSchema,
   PROFILE_FIELD_ERRORS,
   seekingSchema,
   toProfileFieldErrors,
@@ -234,6 +235,42 @@ describe("about", () => {
       aboutMe: "textRequired",
       lookingFor: "textRequired",
     });
+  });
+});
+
+describe("match preferences", () => {
+  const preferences = { ageMin: "25", ageMax: "40", searchArea: "MY_REGION" };
+
+  it("reads ages as numbers", () => {
+    expect(preferencesSchema.parse(preferences)).toEqual({
+      ageMin: 25,
+      ageMax: 40,
+      searchArea: "MY_REGION",
+    });
+  });
+
+  it("needs every answer", () => {
+    expect(errorsOf(preferencesSchema, {})).toEqual({
+      ageMin: "ageInvalid",
+      ageMax: "ageInvalid",
+      searchArea: "choiceRequired",
+    });
+  });
+
+  it.each(["", "17", "121", "25.5", "-30", "1e2", "0x20", "thirty"])(
+    "rejects %j as an age",
+    (ageMin) => {
+      expect(
+        errorsOf(preferencesSchema, { ...preferences, ageMin, ageMax: "120" }),
+      ).toEqual({ ageMin: "ageInvalid" });
+    },
+  );
+
+  it("accepts one exact age, but not a reversed range", () => {
+    const range = (ageMin: string, ageMax: string) =>
+      errorsOf(preferencesSchema, { ...preferences, ageMin, ageMax });
+    expect(range("18", "18")).toEqual({});
+    expect(range("41", "40")).toEqual({ ageMax: "ageRangeInvalid" });
   });
 });
 

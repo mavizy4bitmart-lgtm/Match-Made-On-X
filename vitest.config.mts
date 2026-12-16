@@ -5,6 +5,6 @@ export default defineConfig({
   test: {
     environment: "node",
     // Keeps Vitest away from the Playwright tests in e2e/.
-    include: ["src/**/*.test.{ts,tsx}"],
+    include: ["{src,prisma}/**/*.test.{ts,tsx}"],
   },
 });

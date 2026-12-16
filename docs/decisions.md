@@ -15,6 +15,71 @@ To add one, copy this shape:
 
 ---
 
+## 2026-12-16: Who can be suggested to whom
+
+**What:** Both people must pass every filter for each other: gender, age range, where to look, relocation, and deal-breakers. The rules are in `src/lib/matching/filters.ts`, apart from the score. They run again every time the list is shown and when someone clicks Like.
+**Where to look:** It means where people live now. Two people in different countries are ruled out if both said No to relocating.
+**Regions:** 11 areas of the United Nations' M49 grouping, in `src/lib/matching/regions.ts`. It is a published standard, and `Intl` already translates the names.
+**Someone who passed on you** isn't suggested to you afterwards, because you could never match.
+**Alternatives:** Counting people willing to move to your country as living there, which would surprise anyone who chose "my country only". Continents, which are too broad for "my region". The UN's smallest areas, which would separate France from Spain.
+**Trade-off:** Regions have hard edges: Türkiye is in Western Asia and Greece in Europe. "Anywhere" with accepted countries gets around this.
+
+## 2026-12-16: A hidden or unshared faith never meets a faith deal-breaker
+
+**What:** Showing your faith to others is a separate consent, off by default. While it is hidden, it counts in the score but never appears in a reason and never satisfies someone's faith deal-breaker.
+**Why:** If someone accepts only one faith, everyone suggested to them must have it. Being suggested would reveal what the person chose to hide.
+**"Prefer not to say" elsewhere:** Without a faith deal-breaker, an unshared faith excludes nobody and costs nothing in the score. Every other deal-breaker uses a required answer.
+**Alternatives:** Letting a hidden faith satisfy deal-breakers, with a warning. People would get more suggestions, but hiding wouldn't be private.
+**Trade-off:** People who hide their faith aren't suggested to anyone with a faith deal-breaker. The form says so.
+
+## 2026-12-16: How the compatibility score works
+
+**What:** Six factors each fit fully (1), partly (½), or not at all (0). The score is the weighted average of the factors we know, from 0 to 100. It only ranks people and is never shown. The code is `src/lib/matching/score.ts`.
+
+| Factor | Weight | Why |
+|---|---|---|
+| Wants children | 25 | There is no middle ground, and it rarely changes |
+| Faith | 25 | Shapes daily life, but counts only as much as the couple says |
+| Marriage timeline | 15 | Matters, but a year is negotiable |
+| Shared languages | 15 | A couple needs one. More than one adds nothing |
+| Family involvement | 10 | Real friction, but couples can work it out |
+| Relocation | 10 | The filters have already removed impossible pairs |
+
+**Example:** Both want children (25), different faiths with "somewhat important" as the higher answer (12.5), timelines one step apart (7.5), a shared language (15), the same family answer (10), and the same country (10). The score is 80.
+**Faith:** Two beliefs are only ever the same or different, so none ranks above another and none counts as close to another. For different faiths, the higher of the two stated importances counts. The factor is left out if either person hasn't shared a faith, both chose "Other", or the faiths differ and neither said how much it matters. Staying private then costs nothing, which keeps consent a free choice.
+**Symmetry:** Each factor compares two answers without knowing who is looking, so the score is the same both ways.
+**Ties:** Equal scores are ordered by a SHA-256 hash of both user IDs, sorted. It never changes, and it is the same for both people. Ordering by ID or sign-up date would put the same people first for everyone.
+**Never used:** photos, popularity, activity, or whether the other person has already liked you.
+**Trade-off:** In a large pool, a like can wait a long time for an answer, because it doesn't move you up the other person's list.
+**Revisit when:** Real people use the app. The weights are our judgement, not based on data.
+
+## 2026-12-16: Reasons can differ between two people
+
+**What:** Each suggestion shows two or three reasons, strongest factor first, only for factors that fit fully. If there are fewer than two, facts that the filters guarantee fill the gap.
+**Why:** The faith reason appears only if the *other* person shows their faith. The score stays the same in both directions, but what each person is told may not.
+
+## 2026-12-16: Up to five suggestions a day, worked out on the first visit
+
+**What:** The first visit of each UTC day removes yesterday's unanswered suggestions, then finds and saves the five best people. Later visits show the same list, and can fill it if it had fewer than five. Changing preferences doesn't reset the count.
+**Why:** Edits and withdrawn consent apply at once, we store only who was shown, and there is no job to run. On a development computer, one visit took about 0.13 seconds with 5,000 possible people.
+**Alternatives:** Working out scores for everyone overnight. Pages would be faster, but it needs a scheduler, goes stale, and stores data derived from sensitive answers for every pair. Keeping unanswered people in the list: the list would fill up with people someone isn't sure about.
+**Trade-off:** The ranking is fixed, so unanswered people often come back the next day.
+**Watch out:** The database query only narrows the search. Nothing in it may be stricter than `filters.ts` and `toMatchPerson`, which decide. This is why the gate still doesn't need a stored result.
+**Revisit when:** Someone has more than about 5,000 possible people, or `/app` regularly takes over half a second.
+
+## 2026-12-16: A match is two likes, not a stored record
+
+**What:** The `suggestion` table holds one row for each person shown to another, with their like or pass. Two people match when each has liked the other. Matches stay if someone's answers change later.
+**Why:** Nothing can disagree, and two people liking each other at the same moment can't be missed.
+**Alternatives:** A `match` table, which needs locking to handle likes made at the same moment.
+**Revisit when:** Messaging or unmatching needs something to attach to a match.
+
+## 2026-12-16: `jiti` runs the demo data script
+
+**What:** `npm run seed` adds 60 invented people, only to a database on localhost. They have no password, so nobody can log in as them. It runs with `jiti` 2.7.0, a development dependency.
+**Why:** Node can't run the script alone, because Prisma's generated files import each other without file extensions. Prisma already installs this version of `jiti`.
+**Alternatives:** `tsx`, which would be an extra download.
+
 ## 2026-12-16: Who can enter matching
 
 **What:** People must be single and legally free to marry, want marriage or a long-term relationship that may lead to it, be ready for exclusivity, and agree to the community standards. Timeline, family involvement, and counseling never count. The rule is `findGateFailures` in `src/lib/readiness/gate.ts`, apart from any matching score. People see every reason they didn't pass.

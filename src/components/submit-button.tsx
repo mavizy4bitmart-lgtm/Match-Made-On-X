@@ -1,14 +1,12 @@
 "use client";
 
-import type { ReactNode } from "react";
+import type { ComponentProps } from "react";
 import { useFormStatus } from "react-dom";
 
-export function SubmitButton({ children }: { children: ReactNode }) {
+export function SubmitButton(props: Omit<ComponentProps<"button">, "type">) {
   const { pending } = useFormStatus();
 
   return (
-    <button type="submit" disabled={pending}>
-      {children}
-    </button>
+    <button {...props} type="submit" disabled={pending || props.disabled} />
   );
 }

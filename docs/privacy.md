@@ -28,24 +28,28 @@ Add a row in the same change that starts storing a new kind of data.
 |---|---|---|---|---|---|
 | Email address | Logging in, and sending account emails | No | Needed to provide the account | Not decided | With the account |
 | Password, only as a hash | Logging in | Yes: security | Needed to provide the account | Until changed | With the account |
-| Date of birth | Checking that the person is 18 or older; later, showing age. Never shown to others | Yes: identity | Needed to provide the account | Not decided | With the account |
+| Date of birth | Checking that the person is 18 or older, matching by age, and showing their age. The date itself is never shown to others | Yes: identity | Needed to provide the account | Not decided | With the account |
 | Time the Terms and Privacy Policy were accepted | Evidence that they were accepted | No | Needed to provide the account | Not decided | With the account |
 | Language | Writing emails in the person's language | No | Needed to provide the account | Not decided | With the account |
 | Login sessions | Keeping the person logged in | Yes: security | Needed to provide the account | Valid for 7 days | On logout or password reset, or with the account. Expired ones are not cleaned up yet |
 | Emailed links, only as hashes | Confirming an email, resetting a password | Yes: security | Needed to provide the account | Valid for 24 hours or 1 hour | On use, or with the account. Some unused ones may remain after they expire |
-| Display name, gender, country, city or region, languages | Describing the person, and later matching | Gender: see below | Needed to provide the service | Not decided | Edited by the person, or with the account |
-| Relationship history, children, relocation, education, occupation | Later matching on family plans and life stage | Personal, but not a GDPR special category | Needed to provide the service; education and occupation are optional | Not decided | Edited by the person, or with the account |
-| "About me" and "what I'm looking for" | Describing the person in their own words | Possibly: people can write anything | Needed to provide the service | Not decided | Edited by the person, or with the account |
-| Deal-breakers, except faith | Later matching | Personal, but not a GDPR special category | Optional | Not decided | Edited by the person, or with the account |
-| Who they want to meet | Later matching | **Yes: with gender, can reveal sexual orientation** | **Explicit consent, asked separately** | Until consent is withdrawn | On withdrawal, or with the account |
-| Faith or worldview, its importance in a partner, accepted faiths | Later matching | **Yes: religious or philosophical beliefs** | **Explicit consent, asked separately. Always optional** | Until consent is withdrawn | On withdrawal, or with the account |
-| Readiness answers: current status, relationship goal, marriage timeline, exclusivity, family involvement, counseling, agreement to the community standards, and when they were given | Deciding whether the person can enter matching. Never shown to others | Personal, but not a GDPR special category | Needed to provide the service | Not decided. Only the latest answers are kept | Replaced by new answers, or with the account |
+| Display name, gender, country, city or region, languages | Matching. All but gender are shown to the people they are suggested to | Gender: see below | Needed to provide the service | Not decided | Edited by the person, or with the account |
+| Relationship history, children, relocation, education, occupation | Matching on family plans and life stage. Not shown directly, but a reason such as "You both want children" reveals an answer | Personal, but not a GDPR special category | Needed to provide the service; education and occupation are optional | Not decided | Edited by the person, or with the account |
+| "About me" and "what I'm looking for" | Describing the person in their own words. Only "About me" is shown to others | Possibly: people can write anything | Needed to provide the service | Not decided | Edited by the person, or with the account |
+| Preferred age range and where to look | Matching. Never shown to others | No | Needed to provide the service | Not decided | Edited by the person, or with the account |
+| Deal-breakers, except faith | Matching. Never shown to others | Personal, but not a GDPR special category | Optional | Not decided | Edited by the person, or with the account |
+| Who they want to meet | Matching. Being suggested to someone shows that they want to meet that person's gender | **Yes: with gender, can reveal sexual orientation** | **Explicit consent, asked separately** | Until consent is withdrawn | On withdrawal, or with the account |
+| Faith or worldview, its importance in a partner, accepted faiths | Matching. Only the faith can be shown to others, and only with a second consent | **Yes: religious or philosophical beliefs** | **Explicit consent, asked separately. Always optional** | Until consent is withdrawn | On withdrawal, or with the account |
+| Readiness answers: current status, relationship goal, marriage timeline, exclusivity, family involvement, counseling, agreement to the community standards, and when they were given | Deciding whether the person can enter matching. Timeline and family involvement also count in the score. Not shown directly, but a reason such as "Similar marriage timeline" reveals a shared answer | Personal, but not a GDPR special category | Needed to provide the service | Not decided. Only the latest answers are kept | Replaced by new answers, or with the account |
+| Who was suggested to whom, and likes and passes with their times | Daily suggestions, never repeating someone, and matches. A like is shown to the other person only when it is mutual. A pass is never shown | **Possibly: likes can reveal sexual orientation** | Needed to provide the service: see the open questions | Unanswered: until the person's next visit on a later day. Likes and passes: not decided | With either person's account |
 | When each consent was given, and to which wording | Evidence of consent | No | Needed to show we have consent | Until consent is withdrawn | With the answers it covers |
 | Attempt counts, by keyed hash of email or IP address | Slowing down password guessing and unwanted emails | No | Needed for security | 15 minutes to 1 hour | Automatically, as new attempts arrive |
 
 Legal grounds in the "Consent" column are our working assumption and need legal review.
 
 **Chosen not to store:** IP addresses and browser details (Better Auth saves them by default), dates of birth of people rejected for being under 18, street addresses, postcodes, and coordinates, whether someone prefers not to share their faith (nothing is saved at all), and earlier readiness answers or a record of failing.
+
+**Never stored:** compatibility scores and the reasons shown. They are worked out on each visit.
 
 **Cookies:** logging in sets one cookie, `better-auth.session_token` (with a `__Secure-` prefix on https). It is needed for login, can't be read by scripts, and lasts 7 days.
 
@@ -54,6 +58,8 @@ Legal grounds in the "Consent" column are our working assumption and need legal 
 - Faith and "who I want to meet" each have their own table and their own checkbox, never ticked in advance. The consent date and wording are mandatory columns, so the database can't hold the answers without them.
 - Withdrawing consent deletes the row: the answers and the record of consent together.
 - Faith is never required. "Who I want to meet" is, because matching can't work without it, so withdrawing that consent closes `/app` until the person answers again.
+- Showing a faith to others is a separate consent with its own checkbox, date, and wording. It is optional, and unticking it hides the faith at once.
+- Withdrawing consent for "who I want to meet" removes the person from everyone's suggestions at once. Their likes, passes, and matches stay, because deleting them would bring back people who were passed on. The form says so.
 - If the wording of a request changes meaning, update its version in `src/lib/profile/consent.ts`. The next edit then asks again. Answers given under the old wording stay until then.
 
 **Known limit:** the city field turns away coordinates, long numbers, and most postcodes, but it can't recognise every street address.
@@ -62,7 +68,14 @@ Legal grounds in the "Consent" column are our working assumption and need legal 
 
 - The answers decide automatically whether someone can enter matching. The rules are in `src/lib/readiness/gate.ts`, and people who don't pass see every reason.
 - People who don't pass keep their account and profile, can answer again after 30 days, and can delete everything at any time.
-- Only the person can see their answers.
+- Nobody else sees the answers themselves. Two people who gave the same answer on timeline or family involvement may both be told that they have it in common.
+
+## What others can see
+
+- Only people someone is suggested to, and their matches, see anything about them: display name, age, country, city or region, languages, "About me", and their faith if they chose to show it. `src/lib/matching/card.ts` is the only place that builds this.
+- They also see two or three reasons for the suggestion, which can reveal a shared answer. Reasons never mention a faith that the other person hides.
+- A hidden faith doesn't satisfy other people's faith deal-breakers, because being suggested would then reveal it.
+- Suggestions must never be written to logs.
 
 ## Open questions
 
@@ -79,4 +92,7 @@ To settle before launch, with legal advice where needed:
 - Which outside services process user data (hosting, email, photo storage)?
 - The readiness gate is an automated decision with no human review. Does GDPR Article 22 apply, and do people need a way to contest the result?
 - How long do we keep the answers of someone who didn't pass and never came back?
+- Likes can reveal sexual orientation. Do they need explicit consent, and should withdrawing consent for "who I want to meet" delete them?
+- How long do we keep passes? Deleting them would let people be suggested again.
+- Ranking people by their answers is profiling under GDPR. What must we explain to people, and can they object?
 - Who handles privacy requests and data breaches?
