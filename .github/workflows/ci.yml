@@ -17,10 +17,28 @@ jobs:
   checks:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    services:
+      db:
+        # Keep the version in step with docker-compose.yml.
+        image: postgres:18.7
+        env:
+          POSTGRES_USER: ci
+          POSTGRES_PASSWORD: ci
+          POSTGRES_DB: ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U ci -d ci"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
     env:
-      # Placeholder that satisfies the startup check. No test uses a database yet;
-      # add a postgres service here along with the first table.
+      # Throwaway values for this run only. The browser tests set their own
+      # address, database name, and email transport in playwright.config.ts.
       DATABASE_URL: postgresql://ci:ci@localhost:5432/ci
+      BETTER_AUTH_SECRET: ci-only-secret-that-protects-nothing-real
+      BETTER_AUTH_URL: http://localhost:3000
+      EMAIL_TRANSPORT: console
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7

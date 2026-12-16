@@ -18,14 +18,19 @@ A dating web app for adults ready for marriage-oriented relationships, open to e
 ```text
 .github/workflows/ci.yml   # checks run on every pull request and push to main
 docs/                      # decisions.md (why we chose things), privacy.md
-e2e/                       # Playwright tests
+e2e/                       # Playwright tests; support/ holds their helpers
 messages/                  # UI text, one JSON file per language (en.json is the source)
-prisma/                    # schema.prisma and, later, migrations
+prisma/                    # schema.prisma and migrations
 src/
   app/[locale]/            # pages and layouts; every page lives under [locale]
+    (auth)/                # sign-up, login, verification, and reset pages; actions.ts
+    app/                   # pages for logged-in, verified users
+  components/              # shared UI
   generated/               # Prisma client; created by npm install, never edit
-  i18n/                    # language list, text direction, message loading
-  lib/                     # shared server code: env.ts, db.ts
+  i18n/                    # language list, text direction, message loading, links and redirects
+  lib/                     # shared server code: env.ts, db.ts, rate-limit.ts
+    auth/                  # Better Auth setup, session checks, age and input rules
+    email/                 # EmailSender and the emails we send
   global.ts                # type checking for translation keys
   instrumentation.ts       # checks environment variables at startup
   proxy.ts                 # language routing
@@ -35,6 +40,8 @@ prisma7.config.ts          # Prisma settings
 
 - Unit tests sit next to the code they test: `src/lib/env.ts` and `src/lib/env.test.ts`
 - `@/` in imports means `src/`
+- Call `requireVerifiedUser()` from `src/lib/auth/session.ts` wherever protected data is loaded
+- Import `Link` and `redirect` from `@/i18n/navigation`, not from Next.js
 - To add an environment variable, update `src/lib/env.ts`, `.env.example`, and `.github/workflows/ci.yml`
 - To add a language, follow the steps at the top of `src/i18n/routing.ts`
 
@@ -108,7 +115,7 @@ cp .env.example .env     # first time only: create local settings
 docker compose up -d     # start the local database
 npm run dev              # start dev server
 npm run test             # unit tests
-npm run test:e2e         # end-to-end tests (downloads Chromium the first time)
+npm run test:e2e         # end-to-end tests: builds, then uses port 3100 and a separate database
 npm run lint             # lint
 npm run format           # format code with Prettier
 npm run format:check     # check formatting (CI runs this)

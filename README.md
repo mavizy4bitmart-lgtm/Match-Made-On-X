@@ -23,7 +23,7 @@ Adults (18+) who:
 
 ## Planned Features
 
-- [ ] Accounts, login, email verification
+- [x] Accounts, login, email verification
 - [ ] Detailed profile (values, worldview, goals, deal-breakers)
 - [ ] Readiness onboarding questionnaire
 - [ ] Compatibility matching engine
@@ -38,7 +38,7 @@ The reasons behind these choices are in `docs/decisions.md`.
 - Next.js + TypeScript
 - PostgreSQL + Prisma
 - next-intl for translations
-- Better Auth for login (planned)
+- Better Auth for login
 - Vitest / Playwright for tests
 - GitHub Actions for CI
 
@@ -58,10 +58,13 @@ cd Match-Made-On-X
 cp .env.example .env    # the placeholder values work for local development
 docker compose up -d    # start the local database
 npm install
+npx prisma migrate dev  # create the database tables
 npm run dev
 ```
 
 Open <http://localhost:3000>. You should see the home page.
+
+No real emails are sent. When you sign up or reset a password, the email and its link appear in the terminal running `npm run dev`.
 
 ### Checks
 
@@ -70,7 +73,7 @@ npm run lint
 npm run format:check
 npm run typecheck
 npm run test
-npm run test:e2e        # downloads a test browser the first time
+npm run test:e2e        # needs the database running; downloads a test browser the first time
 npm run build
 ```
 
@@ -80,6 +83,8 @@ npm run build
 |---|---|
 | `docker: command not found` | Open Docker Desktop once, then restart your terminal or editor |
 | `DATABASE_URL is missing` | Run `cp .env.example .env` |
+| Another variable `is missing` | It was added after you made your `.env`. Copy its lines from `.env.example` |
+| `The table ... does not exist` | Run `npx prisma migrate dev` |
 | `port is already allocated` on 5432 | Another PostgreSQL is running on your computer. Stop it, then try again |
 | `EBADENGINE` during `npm install` | Your Node.js version is wrong. Install the one in `.nvmrc` |
 
