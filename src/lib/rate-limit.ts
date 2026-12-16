@@ -32,6 +32,10 @@ const LIMITS = {
     account: { max: 10, windowSeconds: 15 * MINUTE },
     ip: { max: 50, windowSeconds: 15 * MINUTE },
   },
+  sendMessage: {
+    account: { max: 20, windowSeconds: MINUTE },
+    ip: { max: 100, windowSeconds: MINUTE },
+  },
   resetPassword: {
     ip: { max: 10, windowSeconds: HOUR },
   },

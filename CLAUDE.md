@@ -24,17 +24,20 @@ prisma/                    # schema.prisma, migrations, and demo data (seed.ts)
 src/
   app/[locale]/            # pages and layouts; every page lives under [locale]
     (auth)/                # sign-up, login, verification, reset, and account deletion; actions.ts
-    app/                   # today's suggestions; matches/ lists mutual likes; actions.ts
+    app/                   # today's suggestions; actions.ts
+      matches/             # your matches; [id]/ is a conversation, with unmatch/ and actions.ts
     profile/               # view and edit your own profile; actions.ts
     readiness/             # your result and answers; questions/ is the form; actions.ts
     globals.css            # all shared styles
-  components/              # shared UI
+  app/api/                 # JSON for open pages to poll: new messages, unread count
+  components/              # shared UI, including the main navigation and live unread counts
   generated/               # Prisma client; created by npm install, never edit
   i18n/                    # language list, text direction, message loading, links and redirects
-  lib/                     # shared server code: env.ts, db.ts, rate-limit.ts
+  lib/                     # shared server code: env.ts, db.ts, rate-limit.ts, text.ts
     auth/                  # Better Auth setup, session checks, age and input rules
     email/                 # EmailSender and the emails we send
     matching/              # filters, score, reasons, daily suggestions, matches
+    messaging/             # who may use a conversation, messages, unread counts, unmatching
     profile/               # profile options, validation, consent, completeness, loading and saving
     readiness/             # questionnaire options, the gate, waiting periods, loading and saving
   global.ts                # type checking for translation keys
@@ -51,6 +54,8 @@ prisma7.config.ts          # Prisma settings
 - Call `requireReadiness()` from `src/lib/readiness/readiness.ts` for anything to do with matching; it also checks the profile
 - Keep who may enter matching in `src/lib/readiness/gate.ts`, apart from any matching score
 - Keep matching filters in `src/lib/matching/filters.ts` and the score in `score.ts`; never mix the two
+- Include `activeMatchOf()` from `src/lib/messaging/access.ts` in every query for a match or its messages
+- Route handlers can't redirect: call `findMessagingUser()` there instead of `requireReadiness()`
 - Show people's details to others only through `toCard()` in `src/lib/matching/card.ts`
 - Save faith and "who I want to meet" only through `src/lib/profile/consent.ts`, which checks consent
 - Import `Link` and `redirect` from `@/i18n/navigation`, not from Next.js

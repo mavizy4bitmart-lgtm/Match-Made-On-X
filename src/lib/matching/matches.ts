@@ -1,18 +1,28 @@
 import { requireVerifiedUser } from "@/lib/auth/session";
 import { getDb } from "@/lib/db";
+import { activeMatchOf } from "@/lib/messaging/access";
 import { requireReadiness } from "@/lib/readiness/readiness";
 import { type PersonCard, toCard } from "./card";
 import { accountSelect } from "./person";
 
 export interface Match {
-  /** The viewer's own suggestion, which is safe to show in the page's source. */
+  /** Also the last part of the conversation's address. */
   id: string;
   card: PersonCard;
 }
 
 /**
- * The logged-in person's matches, newest first. It takes no user ID, so it can't
- * be asked for anyone else's. For Server Components.
+ * Two people in the order the `match` table keeps them, so that each pair has
+ * only one match. A database check compares them the same way.
+ */
+export function pairOf(a: string, b: string) {
+  const [firstUserId, secondUserId] = a < b ? [a, b] : [b, a];
+  return { firstUserId, secondUserId };
+}
+
+/**
+ * The logged-in person's matches, those with the latest activity first. It takes
+ * no user ID, so it can't be asked for anyone else's. For Server Components.
  */
 export async function getOwnMatches(): Promise<Match[]> {
   await requireReadiness();
@@ -21,41 +31,32 @@ export async function getOwnMatches(): Promise<Match[]> {
 }
 
 /**
- * Two people match when each has liked the other. The match stays even if their
- * answers stop fitting. Only `getOwnMatches` and tests should call this: it
- * doesn't check who is asking.
+ * A match stays until someone unmatches, even if their answers stop fitting.
+ * Only `getOwnMatches` and tests should call this: it doesn't check who is asking.
  */
 export async function findMatches(userId: string): Promise<Match[]> {
-  const theirLike = { candidateId: userId, decision: "LIKED" } as const;
-  const rows = await getDb().suggestion.findMany({
-    where: {
-      userId,
-      decision: "LIKED",
-      candidate: { suggestions: { some: theirLike } },
-    },
+  const rows = await getDb().match.findMany({
+    where: activeMatchOf(userId),
     select: {
       id: true,
-      decidedAt: true,
-      candidate: {
-        select: {
-          ...accountSelect,
-          suggestions: { where: theirLike, select: { decidedAt: true } },
-        },
+      createdAt: true,
+      firstUserId: true,
+      firstUser: { select: accountSelect },
+      secondUser: { select: accountSelect },
+      messages: {
+        orderBy: { number: "desc" },
+        take: 1,
+        select: { sentAt: true },
       },
     },
   });
 
   return rows
-    .map(({ id, decidedAt, candidate }) => ({
-      id,
-      card: toCard(candidate),
-      // They matched when the second of them said yes.
-      matchedAt: Math.max(
-        ...[{ decidedAt }, ...candidate.suggestions].map(
-          (like) => like.decidedAt?.getTime() ?? 0,
-        ),
-      ),
+    .map((row) => ({
+      id: row.id,
+      card: toCard(row.firstUserId === userId ? row.secondUser : row.firstUser),
+      activeAt: (row.messages[0]?.sentAt ?? row.createdAt).getTime(),
     }))
-    .sort((a, b) => b.matchedAt - a.matchedAt || (a.id < b.id ? -1 : 1))
+    .sort((a, b) => b.activeAt - a.activeAt || (a.id < b.id ? -1 : 1))
     .flatMap(({ id, card }) => (card ? [{ id, card }] : []));
 }

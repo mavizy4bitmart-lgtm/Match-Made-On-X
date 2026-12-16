@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { MINIMUM_AGE } from "@/lib/auth/age";
 import { firstFieldErrors } from "@/lib/field-errors";
+import { fits, isSafeLine, isSafeText, tidy } from "@/lib/text";
 import { CONSENT_SECTIONS, LIMITS, OPTIONS, SECTIONS } from "./options";
 import { COUNTRY_CODES, LANGUAGE_CODES } from "./places-and-languages";
 
@@ -24,20 +25,9 @@ export type ProfileFieldErrors = Partial<Record<string, ProfileFieldError>>;
 /** Makes a misspelled code a type error. */
 const code = (error: ProfileFieldError) => ({ error });
 
-// Characters that reverse or hide the text around them, on our pages as well.
-// Zero-width joiners stay allowed: Persian, Hindi, and others need them.
-const TEXT_DIRECTION_OVERRIDES = /[‪-‮⁦-⁩]/;
-const CONTROL_CHARACTERS = /[\p{Cc}\p{Zl}\p{Zp}]/u;
 const LETTER_OR_NUMBER = /[\p{L}\p{N}]/u;
 
-/** Text with tidy edges and one spelling for each accented letter. */
-const tidyText = z
-  .string(code("textRequired"))
-  // Browsers send line breaks as two characters.
-  .transform((value) => value.replace(/\r\n?/g, "\n").normalize("NFC").trim());
-
-/** Counts whole characters, so an emoji or a rare letter isn't counted twice. */
-const fits = (max: number) => (value: string) => [...value].length <= max;
+const tidyText = z.string(code("textRequired")).transform(tidy);
 
 const line = (max: number) =>
   tidyText.pipe(
@@ -46,9 +36,7 @@ const line = (max: number) =>
       .refine(fits(max), code("textTooLong"))
       .refine(
         (value) =>
-          !CONTROL_CHARACTERS.test(value) &&
-          !TEXT_DIRECTION_OVERRIDES.test(value) &&
-          (value === "" || LETTER_OR_NUMBER.test(value)),
+          isSafeLine(value) && (value === "" || LETTER_OR_NUMBER.test(value)),
         code("textInvalid"),
       ),
   );
@@ -66,12 +54,7 @@ const requiredParagraphs = tidyText.pipe(
     .string()
     .min(1, code("textRequired"))
     .refine(fits(LIMITS.longText), code("textTooLong"))
-    .refine(
-      (value) =>
-        !CONTROL_CHARACTERS.test(value.replace(/[\n\t]/g, "")) &&
-        !TEXT_DIRECTION_OVERRIDES.test(value),
-      code("textInvalid"),
-    ),
+    .refine(isSafeText, code("textInvalid")),
 );
 
 /**

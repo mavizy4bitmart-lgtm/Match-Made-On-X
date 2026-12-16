@@ -35,6 +35,10 @@ model User {
   suggestions Suggestion[] @relation("suggestions")
   suggestedTo Suggestion[] @relation("suggestedTo")
 
+  matchesAsFirst  Match[]   @relation("firstUser")
+  matchesAsSecond Match[]   @relation("secondUser")
+  messages        Message[]
+
   @@map("user")
 }
 
@@ -326,8 +330,8 @@ enum Decision {
   @@map("decision")
 }
 
-/// One person shown to another, and what they decided. Two people match when each
-/// has liked the other: that is worked out from these rows and never stored.
+/// One person shown to another, and what they decided. When each has liked the
+/// other, `decide` in `src/lib/matching/suggestions.ts` creates their Match.
 model Suggestion {
   id          String    @id @default(uuid())
   userId      String // who sees the suggestion
@@ -341,4 +345,42 @@ model Suggestion {
   @@unique([userId, candidateId])
   @@index([candidateId])
   @@map("suggestion")
+}
+
+/// Two people who liked each other, and their conversation. Either can close it
+/// by unmatching. Read it only through `activeMatchOf` in `src/lib/messaging/access.ts`.
+model Match {
+  id           String    @id @default(uuid())
+  // The lower ID comes first, so two people can only ever have one row. The
+  // database checks the order too: see the migration.
+  firstUserId  String
+  firstUser    User      @relation("firstUser", fields: [firstUserId], references: [id], onDelete: Cascade)
+  secondUserId String
+  secondUser   User      @relation("secondUser", fields: [secondUserId], references: [id], onDelete: Cascade)
+  createdAt    DateTime  @default(now()) @db.Timestamptz(3)
+  closedAt     DateTime? @db.Timestamptz(3) // set when either person unmatches
+
+  messageCount   Int @default(0) // also the number of the latest message
+  firstReadUpTo  Int @default(0) // the latest message each person has seen
+  secondReadUpTo Int @default(0)
+
+  messages Message[]
+
+  @@unique([firstUserId, secondUserId])
+  @@index([secondUserId])
+  @@map("match")
+}
+
+model Message {
+  matchId  String
+  match    Match    @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  number   Int // its place in the conversation: 1, 2, 3...
+  senderId String
+  sender   User     @relation(fields: [senderId], references: [id], onDelete: Cascade)
+  body     String
+  sentAt   DateTime @default(now()) @db.Timestamptz(3)
+
+  @@id([matchId, number])
+  @@index([senderId])
+  @@map("message")
 }

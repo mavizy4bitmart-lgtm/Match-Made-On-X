@@ -41,9 +41,12 @@ Add a row in the same change that starts storing a new kind of data.
 | Who they want to meet | Matching. Being suggested to someone shows that they want to meet that person's gender | **Yes: with gender, can reveal sexual orientation** | **Explicit consent, asked separately** | Until consent is withdrawn | On withdrawal, or with the account |
 | Faith or worldview, its importance in a partner, accepted faiths | Matching. Only the faith can be shown to others, and only with a second consent | **Yes: religious or philosophical beliefs** | **Explicit consent, asked separately. Always optional** | Until consent is withdrawn | On withdrawal, or with the account |
 | Readiness answers: current status, relationship goal, marriage timeline, exclusivity, family involvement, counseling, agreement to the community standards, and when they were given | Deciding whether the person can enter matching. Timeline and family involvement also count in the score. Not shown directly, but a reason such as "Similar marriage timeline" reveals a shared answer | Personal, but not a GDPR special category | Needed to provide the service | Not decided. Only the latest answers are kept | Replaced by new answers, or with the account |
-| Who was suggested to whom, and likes and passes with their times | Daily suggestions, never repeating someone, and matches. A like is shown to the other person only when it is mutual. A pass is never shown | **Possibly: likes can reveal sexual orientation** | Needed to provide the service: see the open questions | Unanswered: until the person's next visit on a later day. Likes and passes: not decided | With either person's account |
+| Who was suggested to whom, and likes and passes with their times | Daily suggestions, never repeating someone (also after an unmatch), and matches. A like is shown to the other person only when it is mutual. A pass is never shown | **Possibly: likes can reveal sexual orientation** | Needed to provide the service: see the open questions | Unanswered: until the person's next visit on a later day. Likes and passes: not decided | With either person's account |
+| Who matched with whom, when, and when one of them unmatched. Not which of them | Conversations between matches | **Possibly: can reveal sexual orientation** | Needed to provide the service: see the open questions | Not decided | With either person's account |
+| Messages, who sent them, and when | Letting two matched people talk. Only those two can read them, and only until one unmatches | **Possibly: people can write anything** | Needed to provide the service | Not decided. After an unmatch they stay stored, but nobody can open them in the app | With either person's account, including the other person's messages |
+| The latest message each person has seen in a conversation | Unread counts. Never shown to the other person | No | Needed to provide the service | Only the latest is kept | With either person's account |
 | When each consent was given, and to which wording | Evidence of consent | No | Needed to show we have consent | Until consent is withdrawn | With the answers it covers |
-| Attempt counts, by keyed hash of email or IP address | Slowing down password guessing and unwanted emails | No | Needed for security | 15 minutes to 1 hour | Automatically, as new attempts arrive |
+| Attempt counts, by keyed hash of email or IP address | Slowing down password guessing and unwanted emails, and mass messages | No | Needed for security | 1 minute to 1 hour | Automatically, as new attempts arrive |
 
 Legal grounds in the "Consent" column are our working assumption and need legal review.
 
@@ -77,6 +80,14 @@ Legal grounds in the "Consent" column are our working assumption and need legal 
 - A hidden faith doesn't satisfy other people's faith deal-breakers, because being suggested would then reveal it.
 - Suggestions must never be written to logs.
 
+## Messages
+
+- Only the two people in a match can read or send, and only while it is open. The server checks this on every request. The one rule is `activeMatchOf` in `src/lib/messaging/access.ts`.
+- Messages are not end-to-end encrypted. Whoever runs the database can read them, and we must never tell people otherwise.
+- Message text must never appear in logs, error reports, page titles, or addresses. The address of a conversation holds only a random ID.
+- Either person can unmatch, which closes the conversation for both. The other person isn't told who did it.
+- Deleting an account deletes its conversations for both people, in the same step.
+
 ## Open questions
 
 To settle before launch, with legal advice where needed:
@@ -92,7 +103,10 @@ To settle before launch, with legal advice where needed:
 - Which outside services process user data (hosting, email, photo storage)?
 - The readiness gate is an automated decision with no human review. Does GDPR Article 22 apply, and do people need a way to contest the result?
 - How long do we keep the answers of someone who didn't pass and never came back?
-- Likes can reveal sexual orientation. Do they need explicit consent, and should withdrawing consent for "who I want to meet" delete them?
+- How long do we keep messages, and those of closed conversations? Decide this with the reporting feature. Until then they are kept although nobody can open them.
+- When a person exports their data, do they get messages they received, and messages from conversations that are closed?
+- Messages can contain sensitive details, such as faith or health, about the sender or someone else. Is the legal ground right?
+- Likes and matches can reveal sexual orientation. Do they need explicit consent, and should withdrawing consent for "who I want to meet" delete them?
 - How long do we keep passes? Deleting them would let people be suggested again.
 - Ranking people by their answers is profiling under GDPR. What must we explain to people, and can they object?
 - Who handles privacy requests and data breaches?

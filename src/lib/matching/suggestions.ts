@@ -6,6 +6,7 @@ import { getDb } from "@/lib/db";
 import { requireReadiness } from "@/lib/readiness/readiness";
 import { type PersonCard, toCard } from "./card";
 import { areCompatible } from "./filters";
+import { pairOf } from "./matches";
 import { accountSelect, type MatchPerson, toMatchPerson } from "./person";
 import { getReasons, type Reason } from "./reasons";
 import { countriesNear } from "./regions";
@@ -179,6 +180,7 @@ export type DecisionResult = "matched" | "liked" | "passed" | "unavailable";
 
 /**
  * Saves a like or a pass on one of this person's own unanswered suggestions.
+ * The second of two likes creates the match.
  * The caller must have checked that they are logged in and may enter matching.
  */
 export async function decide(
@@ -187,36 +189,53 @@ export async function decide(
   decision: Decision,
   now: Date = new Date(),
 ): Promise<DecisionResult> {
-  const { suggestion } = getDb();
-  const unanswered = { id: suggestionId, userId, decision: null };
-  const row = await suggestion.findFirst({
-    where: unanswered,
-    select: {
-      candidateId: true,
-      user: { select: accountSelect },
-      candidate: { select: accountSelect },
-    },
-  });
-  if (!row) return "unavailable";
+  return getDb().$transaction(async (db) => {
+    const unanswered = { id: suggestionId, userId, decision: null };
+    const row = await db.suggestion.findFirst({
+      where: unanswered,
+      select: {
+        candidateId: true,
+        user: { select: accountSelect },
+        candidate: { select: accountSelect },
+      },
+    });
+    if (!row) return "unavailable";
 
-  if (decision === "LIKED") {
-    // They may have left matching since this page was opened.
-    const me = toMatchPerson(row.user, now);
-    const other = toMatchPerson(row.candidate, now);
-    if (!me || !other || !areCompatible(me, other)) return "unavailable";
-  }
+    if (decision === "LIKED") {
+      // They may have left matching since this page was opened.
+      const me = toMatchPerson(row.user, now);
+      const other = toMatchPerson(row.candidate, now);
+      if (!me || !other || !areCompatible(me, other)) return "unavailable";
 
-  // Only if it is still unanswered, so a second click can't change the first.
-  const { count } = await suggestion.updateMany({
-    where: unanswered,
-    data: { decision, decidedAt: now },
-  });
-  if (count === 0) return "unavailable";
-  if (decision === "PASSED") return "passed";
+      // When two people like each other at the same moment, one waits here and
+      // then sees the other's like. Always in the same order, so neither waits
+      // for the other forever.
+      await db.$queryRaw`
+        SELECT 1 FROM "profile" WHERE "userId" IN (${userId}, ${row.candidateId})
+        ORDER BY "userId" FOR UPDATE`;
+    }
 
-  const likedBack = await suggestion.findFirst({
-    where: { userId: row.candidateId, candidateId: userId, decision: "LIKED" },
-    select: { id: true },
+    // Only if it is still unanswered, so a second click can't change the first.
+    const { count } = await db.suggestion.updateMany({
+      where: unanswered,
+      data: { decision, decidedAt: now },
+    });
+    if (count === 0) return "unavailable";
+    if (decision === "PASSED") return "passed";
+
+    const likedBack = await db.suggestion.findFirst({
+      where: {
+        userId: row.candidateId,
+        candidateId: userId,
+        decision: "LIKED",
+      },
+      select: { id: true },
+    });
+    if (!likedBack) return "liked";
+
+    await db.match.create({
+      data: { ...pairOf(userId, row.candidateId), createdAt: now },
+    });
+    return "matched";
   });
-  return likedBack ? "matched" : "liked";
 }
