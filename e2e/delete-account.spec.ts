@@ -1,5 +1,6 @@
 import {
   addCompleteProfile,
+  addReadiness,
   countUserData,
   findProfile,
   findUser,
@@ -20,12 +21,13 @@ import {
 } from "./support/test";
 import messages from "../messages/en.json";
 
-test("deletes the account, profile, sessions, and links, but only with the password", async ({
+test("deletes the account, profile, readiness answers, sessions, and links, but only with the password", async ({
   page,
 }) => {
   const email = newEmail();
   await signUpAndVerify(page, email);
   await addCompleteProfile(email, "Amara");
+  await addReadiness(email);
   // Leaves an unused link behind, which deletion must also remove.
   await requestReset(page, email);
   await waitForEmails(email, 2);

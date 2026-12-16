@@ -1,5 +1,5 @@
 import { PrismaPg } from "@prisma/adapter-pg";
-import { PrismaClient } from "../../src/generated/prisma/client";
+import { type Prisma, PrismaClient } from "../../src/generated/prisma/client";
 import { DATABASE_URL } from "./settings";
 
 async function withDb<T>(work: (db: PrismaClient) => Promise<T>): Promise<T> {
@@ -65,6 +65,45 @@ export function addCompleteProfile(
   });
 }
 
+/** Saves readiness answers directly. They pass unless `changes` says otherwise. */
+export function addReadiness(
+  email: string,
+  changes: Partial<Prisma.ReadinessUncheckedCreateInput> = {},
+): Promise<void> {
+  return withDb(async (db) => {
+    const { id } = await db.user.findUniqueOrThrow({ where: { email } });
+    await db.readiness.create({
+      data: {
+        currentStatus: "SINGLE",
+        relationshipGoal: "MARRIAGE",
+        marriageTimeline: "ONE_TO_TWO_YEARS",
+        readyForExclusivity: true,
+        familyInvolvement: "SOMEWHAT",
+        premaritalCounseling: "MAYBE",
+        acceptsStandards: true,
+        answeredAt: new Date(),
+        ...changes,
+        userId: id,
+      },
+    });
+  });
+}
+
+export function findReadiness(email: string) {
+  return withDb((db) => db.readiness.findFirst({ where: { user: { email } } }));
+}
+
+/** Stands in for waiting 30 days or 12 months. */
+export function moveReadinessTo(
+  email: string,
+  answeredAt: Date,
+): Promise<void> {
+  return withDb(async (db) => {
+    const { id } = await db.user.findUniqueOrThrow({ where: { email } });
+    await db.readiness.update({ where: { userId: id }, data: { answeredAt } });
+  });
+}
+
 /** How many rows still mention this user, in every table that can. */
 export function countUserData(userId: string): Promise<number> {
   return withDb(async (db) => {
@@ -76,6 +115,7 @@ export function countUserData(userId: string): Promise<number> {
       db.profile.count({ where }),
       db.profileSeeking.count({ where }),
       db.profileFaith.count({ where }),
+      db.readiness.count({ where }),
       db.verification.count({ where: { value: { contains: userId } } }),
     ]);
     return counts.reduce((sum, count) => sum + count, 0);

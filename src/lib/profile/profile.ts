@@ -2,6 +2,7 @@ import { getLocale } from "next-intl/server";
 import { cache } from "react";
 import type { Prisma } from "@/generated/prisma/client";
 import { redirect } from "@/i18n/navigation";
+import type { AppLocale } from "@/i18n/routing";
 import { requireVerifiedUser } from "@/lib/auth/session";
 import { getDb } from "@/lib/db";
 import { getCompleteness } from "./completeness";
@@ -20,11 +21,22 @@ export const getOwnProfile = cache(async (): Promise<OwnProfile | null> => {
   return getDb().profile.findUnique({ where: { userId: id }, include });
 });
 
-/** Call this wherever data is loaded for people who have finished their profile. */
-export async function requireCompleteProfile(): Promise<OwnProfile> {
+/**
+ * Call this wherever data is loaded for people who have finished their profile.
+ * Matching needs `requireReadiness()` instead.
+ *
+ * Server Actions must call `requireVerifiedUser(locale)` first and pass the
+ * language here too, because they can't read the page's.
+ */
+export async function requireCompleteProfile(
+  locale?: AppLocale,
+): Promise<OwnProfile> {
   const profile = await getOwnProfile();
   if (!profile || !getCompleteness(profile).isComplete) {
-    return redirect({ href: "/profile", locale: await getLocale() });
+    return redirect({
+      href: "/profile",
+      locale: locale ?? (await getLocale()),
+    });
   }
   return profile;
 }

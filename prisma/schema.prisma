@@ -27,9 +27,10 @@ model User {
   // The language we write emails in.
   locale          String
 
-  sessions Session[]
-  accounts Account[]
-  profile  Profile?
+  sessions  Session[]
+  accounts  Account[]
+  profile   Profile?
+  readiness Readiness?
 
   @@map("user")
 }
@@ -237,4 +238,62 @@ model ProfileFaith {
   consentVersion String // which wording they agreed to
 
   @@map("profile_faith")
+}
+
+enum CurrentStatus {
+  SINGLE // and legally free to marry
+  SEPARATED
+  OTHER
+
+  @@map("current_status")
+}
+
+enum RelationshipGoal {
+  MARRIAGE
+  LONG_TERM // that may lead to marriage
+  NOT_SURE
+
+  @@map("relationship_goal")
+}
+
+enum MarriageTimeline {
+  WITHIN_1_YEAR
+  ONE_TO_TWO_YEARS
+  TWO_TO_THREE_YEARS
+  NO_SET_TIMELINE
+
+  @@map("marriage_timeline")
+}
+
+enum FamilyInvolvement {
+  NOT_INVOLVED
+  SOMEWHAT
+  VERY
+
+  @@map("family_involvement")
+}
+
+enum PremaritalCounseling {
+  YES
+  NO
+  MAYBE
+
+  @@map("premarital_counseling")
+}
+
+/// The latest answers to the readiness questionnaire. Whether they pass is worked
+/// out by `src/lib/readiness/gate.ts` and never stored, so the two can't disagree.
+model Readiness {
+  userId               String               @id
+  user                 User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  currentStatus        CurrentStatus
+  relationshipGoal     RelationshipGoal
+  marriageTimeline     MarriageTimeline
+  readyForExclusivity  Boolean
+  familyInvolvement    FamilyInvolvement
+  premaritalCounseling PremaritalCounseling
+  acceptsStandards     Boolean
+  answeredAt           DateTime             @db.Timestamptz(3) // starts the waiting and reconfirmation periods
+
+  @@map("readiness")
 }

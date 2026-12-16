@@ -24,8 +24,9 @@ prisma/                    # schema.prisma and migrations
 src/
   app/[locale]/            # pages and layouts; every page lives under [locale]
     (auth)/                # sign-up, login, verification, reset, and account deletion; actions.ts
-    app/                   # pages for people with a complete profile
+    app/                   # pages for people who may enter matching
     profile/               # view and edit your own profile; actions.ts
+    readiness/             # your result and answers; questions/ is the form; actions.ts
     globals.css            # all shared styles
   components/              # shared UI
   generated/               # Prisma client; created by npm install, never edit
@@ -34,6 +35,7 @@ src/
     auth/                  # Better Auth setup, session checks, age and input rules
     email/                 # EmailSender and the emails we send
     profile/               # profile options, validation, consent, completeness, loading and saving
+    readiness/             # questionnaire options, the gate, waiting periods, loading and saving
   global.ts                # type checking for translation keys
   instrumentation.ts       # checks environment variables at startup
   proxy.ts                 # language routing
@@ -44,7 +46,9 @@ prisma7.config.ts          # Prisma settings
 - Unit tests sit next to the code they test: `src/lib/env.ts` and `src/lib/env.test.ts`
 - `@/` in imports means `src/`
 - Call `requireVerifiedUser()` from `src/lib/auth/session.ts` wherever protected data is loaded
-- Call `requireCompleteProfile()` from `src/lib/profile/profile.ts` instead for anything that needs a finished profile
+- Call `requireCompleteProfile()` from `src/lib/profile/profile.ts` instead for anything that needs only a finished profile
+- Call `requireReadiness()` from `src/lib/readiness/readiness.ts` for anything to do with matching; it also checks the profile
+- Keep who may enter matching in `src/lib/readiness/gate.ts`, apart from any matching score
 - Save faith and "who I want to meet" only through `src/lib/profile/consent.ts`, which checks consent
 - Import `Link` and `redirect` from `@/i18n/navigation`, not from Next.js
 - To add an environment variable, update `src/lib/env.ts`, `.env.example`, and `.github/workflows/ci.yml`

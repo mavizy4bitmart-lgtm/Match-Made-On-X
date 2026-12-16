@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
-import { requireCompleteProfile } from "@/lib/profile/profile";
+import { requireReadiness } from "@/lib/readiness/readiness";
 import { LogOutButton } from "../(auth)/log-out-button";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -10,7 +10,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function AppPage() {
-  await requireCompleteProfile();
+  await requireReadiness();
   const t = await getTranslations("AppPage");
 
   return (
@@ -19,6 +19,9 @@ export default async function AppPage() {
       <p>{t("body")}</p>
       <p>
         <Link href="/profile">{t("profile")}</Link>
+      </p>
+      <p>
+        <Link href="/readiness">{t("readiness")}</Link>
       </p>
       <LogOutButton />
     </main>
