@@ -6,6 +6,7 @@ export type FormError =
   | "wrongCredentials"
   | "tooManyAttempts"
   | "linkInvalid"
+  | "wrongPassword"
   | "unexpected";
 
 /** Codes, not text: Server Actions can't read the page's language, so forms translate. */

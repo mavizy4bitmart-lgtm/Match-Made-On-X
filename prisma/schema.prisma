@@ -16,7 +16,7 @@ model User {
   id            String   @id
   email         String   @unique
   emailVerified Boolean  @default(false)
-  name          String // unused until profiles exist
+  name          String // unused: the profile has the display name
   image         String? // unused
   createdAt     DateTime @default(now()) @db.Timestamptz(3)
   updatedAt     DateTime @updatedAt @db.Timestamptz(3)
@@ -29,6 +29,7 @@ model User {
 
   sessions Session[]
   accounts Account[]
+  profile  Profile?
 
   @@map("user")
 }
@@ -92,4 +93,148 @@ model RateLimit {
 
   @@index([expiresAt])
   @@map("rate_limit")
+}
+
+// The order of each enum below is the order people see, except Faith, which is
+// sorted alphabetically in their language so that no belief ranks above another.
+
+enum Gender {
+  WOMAN
+  MAN
+  NON_BINARY
+
+  @@map("gender")
+}
+
+enum RelationshipHistory {
+  NEVER_MARRIED
+  DIVORCED
+  WIDOWED
+
+  @@map("relationship_history")
+}
+
+enum WantsChildren {
+  YES
+  NO
+  OPEN
+
+  @@map("wants_children")
+}
+
+enum WillingToRelocate {
+  YES
+  NO
+  MAYBE
+
+  @@map("willing_to_relocate")
+}
+
+enum Education {
+  SOME_SCHOOL
+  SECONDARY
+  VOCATIONAL
+  SOME_UNIVERSITY
+  BACHELOR
+  MASTER
+  DOCTORATE
+  OTHER
+
+  @@map("education")
+}
+
+enum Faith {
+  AGNOSTIC
+  ATHEIST
+  BAHAI
+  BUDDHIST
+  CHRISTIAN
+  HINDU
+  JAIN
+  JEWISH
+  MUSLIM
+  NOT_RELIGIOUS
+  PAGAN
+  SHINTO
+  SIKH
+  SPIRITUAL
+  TAOIST
+  TRADITIONAL
+  ZOROASTRIAN
+  OTHER
+
+  @@map("faith")
+}
+
+enum FaithImportance {
+  NOT_IMPORTANT
+  SOMEWHAT
+  VERY
+
+  @@map("faith_importance")
+}
+
+/// Answers are empty until their section of the profile is saved.
+/// `src/lib/profile/completeness.ts` decides which ones are required.
+model Profile {
+  userId    String   @id
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  displayName         String?
+  gender              Gender?
+  country             String?              @db.Char(2) // ISO 3166 code
+  city                String? // a city or region, never an address
+  languages           String[]             @default([]) // ISO 639 codes
+  relationshipHistory RelationshipHistory?
+  hasChildren         Boolean?
+  wantsChildren       WantsChildren?
+  willingToRelocate   WillingToRelocate?
+  education           Education?
+  occupation          String?
+  aboutMe             String?
+  lookingFor          String?
+
+  // Deal-breakers: the answers this person accepts in a partner.
+  // Empty means the field is not a deal-breaker.
+  acceptedCountries             String[]              @default([])
+  acceptedLanguages             String[]              @default([])
+  acceptedRelationshipHistories RelationshipHistory[] @default([])
+  acceptedHasChildren           Boolean?
+  acceptedWantsChildren         WantsChildren[]       @default([])
+  acceptedWillingToRelocate     WillingToRelocate[]   @default([])
+
+  seeking ProfileSeeking?
+  faith   ProfileFaith?
+
+  @@map("profile")
+}
+
+// The two tables below hold answers that need explicit consent. Their consent
+// columns are mandatory, so the answers can't be stored without it, and
+// withdrawing consent deletes the row.
+
+/// Who this person wants to meet. With their gender, it can reveal sexual orientation.
+model ProfileSeeking {
+  userId         String   @id
+  profile        Profile  @relation(fields: [userId], references: [userId], onDelete: Cascade)
+  genders        Gender[]
+  consentedAt    DateTime @db.Timestamptz(3)
+  consentVersion String // which wording they agreed to
+
+  @@map("profile_seeking")
+}
+
+model ProfileFaith {
+  userId         String           @id
+  profile        Profile          @relation(fields: [userId], references: [userId], onDelete: Cascade)
+  faith          Faith? // empty means they prefer not to say
+  faithOther     String? // their own words, only when faith is OTHER
+  importance     FaithImportance? // how much a partner's faith matters to them
+  acceptedFaiths Faith[]          @default([]) // a deal-breaker, as in Profile
+  consentedAt    DateTime         @db.Timestamptz(3)
+  consentVersion String // which wording they agreed to
+
+  @@map("profile_faith")
 }

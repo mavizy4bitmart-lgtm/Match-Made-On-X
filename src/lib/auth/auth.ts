@@ -89,6 +89,16 @@ function createAuth() {
         },
         locale: { type: "string", required: true },
       },
+      deleteUser: {
+        enabled: true,
+        // The database deletes everything linked to the user, but emailed links
+        // only mention the user inside their value.
+        beforeDelete: async ({ id }) => {
+          await getDb().verification.deleteMany({
+            where: { value: { in: [id, verifyLinkOwner(id)] } },
+          });
+        },
+      },
     },
 
     databaseHooks: {

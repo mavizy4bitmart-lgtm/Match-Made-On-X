@@ -22,6 +22,66 @@ export function findUser(email: string) {
   );
 }
 
+export function findProfile(email: string) {
+  return withDb((db) =>
+    db.profile.findFirst({
+      where: { user: { email } },
+      include: { seeking: true, faith: true },
+    }),
+  );
+}
+
+/** Saves every required answer directly, for tests about what happens afterwards. */
+export function addCompleteProfile(
+  email: string,
+  displayName: string,
+): Promise<void> {
+  return withDb(async (db) => {
+    const { id } = await db.user.findUniqueOrThrow({ where: { email } });
+    await db.profile.create({
+      data: {
+        userId: id,
+        displayName,
+        gender: "WOMAN",
+        country: "NG",
+        city: "Lagos",
+        languages: ["en"],
+        relationshipHistory: "NEVER_MARRIED",
+        hasChildren: false,
+        wantsChildren: "OPEN",
+        willingToRelocate: "MAYBE",
+        aboutMe: "Hello",
+        lookingFor: "Someone kind",
+        seeking: {
+          create: {
+            genders: ["MAN"],
+            consentedAt: new Date(),
+            // Must match CONSENT_VERSIONS, or the form would ask for consent again.
+            consentVersion: "2026-12-16",
+          },
+        },
+      },
+    });
+  });
+}
+
+/** How many rows still mention this user, in every table that can. */
+export function countUserData(userId: string): Promise<number> {
+  return withDb(async (db) => {
+    const where = { userId };
+    const counts = await Promise.all([
+      db.user.count({ where: { id: userId } }),
+      db.session.count({ where }),
+      db.account.count({ where }),
+      db.profile.count({ where }),
+      db.profileSeeking.count({ where }),
+      db.profileFaith.count({ where }),
+      db.verification.count({ where: { value: { contains: userId } } }),
+    ]);
+    return counts.reduce((sum, count) => sum + count, 0);
+  });
+}
+
 /** Stands in for waiting 1 or 24 hours. Returns how long the links had left, in minutes. */
 export function expireLinks(email: string): Promise<number[]> {
   return withDb(async (db) => {

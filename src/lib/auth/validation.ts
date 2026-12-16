@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { routing } from "@/i18n/routing";
+import { firstFieldErrors } from "@/lib/field-errors";
 import { parseCalendarDate } from "./age";
 import { PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH } from "./password-limits";
 
@@ -73,20 +74,15 @@ export const resetPasswordSchema = z.object({
   locale,
 });
 
+// An empty password must never get through: Better Auth would then skip the
+// password check for anyone who logged in recently.
+export const deleteAccountSchema = logInSchema.omit({ email: true });
+
 export const confirmEmailSchema = z.object({ token });
 
 export const localeSchema = z.object({ locale });
 
-function isFieldError(value: string): value is FieldError {
-  return (FIELD_ERRORS as readonly string[]).includes(value);
-}
-
 /** The first problem with each field. */
 export function toFieldErrors(error: z.ZodError): FieldErrors {
-  const errors: FieldErrors = {};
-  for (const issue of error.issues) {
-    const field = String(issue.path[0]);
-    errors[field] ??= isFieldError(issue.message) ? issue.message : "invalid";
-  }
-  return errors;
+  return firstFieldErrors(error, FIELD_ERRORS, "invalid");
 }

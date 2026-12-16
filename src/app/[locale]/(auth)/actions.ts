@@ -8,6 +8,7 @@ import { confirmEmailWithLink, getAuth } from "@/lib/auth/auth";
 import { getSession } from "@/lib/auth/session";
 import {
   confirmEmailSchema,
+  deleteAccountSchema,
   localeSchema,
   logInSchema,
   requestResetSchema,
@@ -53,7 +54,7 @@ export async function signUp(
 
   try {
     await getAuth().api.signUpEmail({
-      // Better Auth requires a name. Profiles will ask for it later.
+      // Better Auth requires a name. Ours is in the profile instead.
       body: { email, password, name: "", dateOfBirth, locale },
     });
   } catch (error) {
@@ -190,4 +191,42 @@ export async function resetPassword(
     href: { pathname: "/login", query: { passwordChanged: "1" } },
     locale,
   });
+}
+
+/** Deletes the logged-in person's account, and with it everything we store about them. */
+export async function deleteAccount(
+  _previous: FormState,
+  form: FormData,
+): Promise<FormState> {
+  const { locale } = localeSchema.parse(Object.fromEntries(form));
+  const session = await getSession();
+  if (!session) {
+    return redirect({ href: "/login", locale });
+  }
+  const input = deleteAccountSchema.safeParse(Object.fromEntries(form));
+  if (!input.success) {
+    return { fieldErrors: toFieldErrors(input.error) };
+  }
+
+  // Someone using another person's open session could otherwise guess passwords here.
+  const { email } = session.user;
+  if (!(await isAllowed("deleteAccount", { ip: await currentIp(), email }))) {
+    return { formError: "tooManyAttempts" };
+  }
+
+  try {
+    await getAuth().api.deleteUser({
+      body: { password: input.data.password },
+      headers: await headers(),
+    });
+  } catch (error) {
+    if (!isAPIError(error)) throw error;
+    return {
+      formError:
+        error.body?.code === "INVALID_PASSWORD"
+          ? "wrongPassword"
+          : "unexpected",
+    };
+  }
+  return redirect({ href: "/account-deleted", locale });
 }
