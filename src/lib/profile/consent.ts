@@ -7,10 +7,12 @@ import type { FaithAnswers, SeekingAnswers } from "./validation";
  * whenever its text under `Profile.consent` changes its meaning: the next edit
  * then asks again, because agreeing to one text isn't agreeing to another.
  */
-export const CONSENT_VERSIONS: Record<ConsentSection, string> = {
-  seeking: "2026-12-16",
-  faith: "2026-12-16",
-};
+export const CONSENT_VERSIONS: Record<ConsentSection | "faithDisplay", string> =
+  {
+    seeking: "2026-12-16",
+    faith: "2026-12-16",
+    faithDisplay: "2026-12-16",
+  };
 
 export type ConsentResult = "saved" | "consentRequired";
 
@@ -41,20 +43,31 @@ export async function saveSeeking(
   return "saved";
 }
 
-/** `consented` is whether the person ticked the box on this form. */
+/**
+ * `consented` is which boxes the person ticked on this form: one to store these
+ * answers and find matches with them, and one to show their faith to others.
+ */
 export async function saveFaith(
   userId: string,
-  answers: FaithAnswers,
-  consented: boolean,
+  faithAnswers: FaithAnswers,
+  consented: { toStore: boolean; toDisplay: boolean },
 ): Promise<ConsentResult> {
-  if (!revealsAnything(answers)) {
+  if (!revealsAnything(faithAnswers)) {
     // "Prefer not to say" everywhere: there is nothing to keep or agree to.
     await withdrawConsent(userId, "faith");
     return "saved";
   }
   const consentVersion = CONSENT_VERSIONS.faith;
+  // Unlike the first box, this one is always on the form, so leaving it empty
+  // hides their faith again.
+  const isDisplayed = consented.toDisplay && faithAnswers.faith !== null;
+  const answers = {
+    ...faithAnswers,
+    displayConsentedAt: isDisplayed ? new Date() : null,
+    displayConsentVersion: isDisplayed ? CONSENT_VERSIONS.faithDisplay : null,
+  };
 
-  if (!consented) {
+  if (!consented.toStore) {
     // One statement, for the same reason as in saveSeeking.
     const { count } = await getDb().profileFaith.updateMany({
       where: { userId, consentVersion },

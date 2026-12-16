@@ -41,6 +41,10 @@ export function useFieldText() {
         value,
         label: t(`options.education.${value}`),
       })),
+      searchArea: OPTIONS.searchArea.map((value) => ({
+        value,
+        label: t(`options.searchArea.${value}`),
+      })),
       faithImportance: OPTIONS.faithImportance.map((value) => ({
         value,
         label: t(`options.faithImportance.${value}`),

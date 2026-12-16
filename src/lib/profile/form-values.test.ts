@@ -1,7 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { readForm, toFormValues } from "./form-values";
 import { completeProfile } from "./test-profile";
-import { basicsSchema, dealBreakersSchema, familySchema } from "./validation";
+import {
+  basicsSchema,
+  dealBreakersSchema,
+  familySchema,
+  preferencesSchema,
+} from "./validation";
 
 describe("readForm", () => {
   it("collects every choice of a multiple-choice field, without empty ones", () => {
@@ -19,13 +24,20 @@ describe("toFormValues", () => {
   it("gives a form values that save as the same answers", () => {
     const basics = basicsSchema.parse(toFormValues("basics", completeProfile));
     const family = familySchema.parse(toFormValues("family", completeProfile));
+    const preferences = preferencesSchema.parse(
+      toFormValues("preferences", completeProfile),
+    );
     const dealBreakers = dealBreakersSchema.parse(
       toFormValues("deal-breakers", {
         ...completeProfile,
         acceptedHasChildren: false,
       }),
     );
-    expect(completeProfile).toMatchObject({ ...basics, ...family });
+    expect(completeProfile).toMatchObject({
+      ...basics,
+      ...family,
+      ...preferences,
+    });
     expect(dealBreakers.acceptedHasChildren).toBe(false);
   });
 

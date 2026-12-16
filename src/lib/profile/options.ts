@@ -6,6 +6,7 @@ import {
   FaithImportance,
   Gender,
   RelationshipHistory,
+  SearchArea,
   WantsChildren,
   WillingToRelocate,
 } from "@/generated/prisma/enums";
@@ -19,6 +20,7 @@ export const OPTIONS = {
   education: Object.values(Education),
   faith: Object.values(Faith),
   faithImportance: Object.values(FaithImportance),
+  searchArea: Object.values(SearchArea),
 } as const;
 
 /** In the order people fill them in. Each is also the last part of its page's address. */
@@ -28,6 +30,7 @@ export const SECTIONS = [
   "faith",
   "family",
   "about",
+  "preferences",
   "deal-breakers",
 ] as const;
 
@@ -46,6 +49,7 @@ export const LIMITS = {
   longText: 1000,
   languages: 10,
   acceptedPlacesOrLanguages: 20,
+  oldestAge: 120,
 } as const;
 
 export interface Option {

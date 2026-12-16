@@ -77,6 +77,10 @@ function useRows(section: Section, profile: OwnProfile | null): Row[] {
           "acceptedFaiths",
           list(faith?.acceptedFaiths.map((f) => t(`faith.${f}`))),
         ],
+        [
+          "faithDisplayed",
+          faith?.faith && yesNo(faith.displayConsentedAt !== null),
+        ],
       ];
     case "family":
       return [
@@ -101,6 +105,12 @@ function useRows(section: Section, profile: OwnProfile | null): Row[] {
         ["lookingFor", p?.lookingFor],
         ["education", p?.education && t(`education.${p.education}`)],
         ["occupation", p?.occupation],
+      ];
+    case "preferences":
+      return [
+        ["ageMin", p?.ageMin],
+        ["ageMax", p?.ageMax],
+        ["searchArea", p?.searchArea && t(`searchArea.${p.searchArea}`)],
       ];
     case "deal-breakers":
       return dealBreakerRows();

@@ -2,10 +2,15 @@ import type { Metadata } from "next";
 import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { Link } from "@/i18n/navigation";
+import { regionOf } from "@/lib/matching/regions";
 import { CONSENT_VERSIONS } from "@/lib/profile/consent";
 import { toFormValues } from "@/lib/profile/form-values";
 import { type Option, OPTIONS, type Section } from "@/lib/profile/options";
-import { namedOptions, sortByLabel } from "@/lib/profile/places-and-languages";
+import {
+  namedOptions,
+  namesOf,
+  sortByLabel,
+} from "@/lib/profile/places-and-languages";
 import { getOwnProfile, type OwnProfile } from "@/lib/profile/profile";
 import { sectionSchema } from "@/lib/profile/validation";
 import { SectionForm, type SortedOptions } from "./section-form";
@@ -40,7 +45,7 @@ export default async function EditSectionPage({ params }: { params: Params }) {
       <SectionForm
         section={section}
         savedValues={toFormValues(section, profile)}
-        options={await sortedOptions(section)}
+        options={await sortedOptions(section, profile)}
         consentGivenOn={
           consent?.isCurrent
             ? format.dateTime(consent.givenAt, { dateStyle: "long" })
@@ -67,8 +72,11 @@ function consentFor(section: Section, profile: OwnProfile | null) {
     : null;
 }
 
-/** Lists that must be named and sorted on the server. Only those the section needs. */
-async function sortedOptions(section: Section): Promise<SortedOptions> {
+/** What must be named or sorted on the server. Only what the section needs. */
+async function sortedOptions(
+  section: Section,
+  profile: OwnProfile | null,
+): Promise<SortedOptions> {
   const locale = await getLocale();
   switch (section) {
     case "basics":
@@ -79,6 +87,12 @@ async function sortedOptions(section: Section): Promise<SortedOptions> {
       };
     case "faith":
       return { faiths: await faithOptions(locale) };
+    case "preferences":
+      return {
+        ownRegion: profile?.country
+          ? namesOf("region", locale)(regionOf(profile.country))
+          : undefined,
+      };
     default:
       return {};
   }

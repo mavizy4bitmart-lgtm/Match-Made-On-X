@@ -18,6 +18,7 @@ import {
   dealBreakersSchema,
   faithSchema,
   familySchema,
+  preferencesSchema,
   sectionSchema,
   seekingSchema,
   toProfileFieldErrors,
@@ -54,7 +55,10 @@ export async function saveSection(
     case "faith": {
       const input = faithSchema.safeParse(values);
       if (!input.success) return problem(toProfileFieldErrors(input.error));
-      result = await saveFaith(user.id, input.data, values.consent === "on");
+      result = await saveFaith(user.id, input.data, {
+        toStore: values.consent === "on",
+        toDisplay: values.displayConsent === "on",
+      });
       break;
     }
     default: {
@@ -77,6 +81,7 @@ const PLAIN_SCHEMAS = {
   basics: basicsSchema,
   family: familySchema,
   about: aboutSchema,
+  preferences: preferencesSchema,
   "deal-breakers": dealBreakersSchema,
 };
 

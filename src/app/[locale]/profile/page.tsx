@@ -31,6 +31,7 @@ export default async function ProfilePage({
       {saved === "1" && <p role="status">{t("saved")}</p>}
       {withdrawn === "1" && <p role="status">{t("withdrawn")}</p>}
       <p>{isComplete ? t("complete") : t("intro")}</p>
+      <p>{t("visibility")}</p>
       <p id="progress">{progress}</p>
       <progress value={answered} max={total} aria-labelledby="progress" />
       {isComplete && (

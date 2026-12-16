@@ -8,14 +8,57 @@
     "logIn": "Log in"
   },
   "AppPage": {
-    "title": "Your profile is ready",
-    "body": "Your matches will appear here.",
+    "title": "Today's suggestions",
     "profile": "View or edit your profile",
-    "readiness": "View or update your readiness answers"
+    "readiness": "View or update your readiness answers",
+    "matches": "Your matches"
+  },
+  "Matching": {
+    "intro": "Up to {max} people a day, so you can give each one real thought. If you don't answer, they may be suggested again another day.",
+    "passIsFinal": "Passing is final: you won't see that person again.",
+    "noneToday": "No one new fits right now. New people join all the time. You could also widen your match preferences or have fewer deal-breakers.",
+    "doneToday": "That's everyone for today.",
+    "nextAt": "New suggestions can arrive from <date></date>.",
+    "about": "About me",
+    "inCommon": "Why we suggested them",
+    "nameAndAge": "<name></name>, {age}",
+    "place": "<city></city>, {country}",
+    "languages": "Languages",
+    "faith": "Faith or worldview",
+    "like": "Like",
+    "pass": "Pass",
+    "likeName": "Like {name}",
+    "passName": "Pass on {name}",
+    "results": {
+      "matched": "It's a match! You like each other. You'll find them under your matches.",
+      "liked": "Your like is saved. If they like you too, they'll appear under your matches.",
+      "passed": "You passed. You won't see that person again.",
+      "unavailable": "That suggestion isn't available any more."
+    },
+    "matches": {
+      "title": "Your matches",
+      "intro": "You and each of these people like each other.",
+      "none": "No matches yet. When you and someone else like each other, they'll appear here.",
+      "back": "Back to today's suggestions"
+    },
+    "reasons": {
+      "bothWantChildren": "You both want children",
+      "neitherWantsChildren": "Neither of you wants children",
+      "bothOpenToChildren": "You're both open to having children",
+      "sameFaith": "You share the same faith or worldview",
+      "similarTimeline": "Similar marriage timeline",
+      "sharedLanguages": "You both speak {languages}",
+      "similarFamilyInvolvement": "You expect your families to be involved to a similar degree",
+      "sameCountry": "You live in the same country",
+      "willingToRelocate": "At least one of you is willing to relocate",
+      "agesFit": "You're in each other's preferred age range",
+      "locationsFit": "Where you live suits you both"
+    }
   },
   "Profile": {
     "title": "Your profile",
-    "intro": "Finish the required answers to start using MatchMadeOnX. For now, only you can see your profile.",
+    "intro": "Finish the required answers to start using MatchMadeOnX.",
+    "visibility": "People we suggest you to can see your display name, age, country, city or region, languages, and “About me”. They see your faith only if you choose to show it. We may also tell them what you have in common, such as both wanting children.",
     "complete": "Your required answers are done. You can change them at any time.",
     "progress": "{answered} of {total} required answers done",
     "saved": "Your answers are saved.",
@@ -35,6 +78,7 @@
       "faith": "Faith and worldview",
       "family": "Family and future",
       "about": "About you",
+      "preferences": "Match preferences",
       "deal-breakers": "Deal-breakers"
     },
     "form": {
@@ -54,14 +98,19 @@
       "cityHint": "The name only, up to {max} characters. Never enter an address or postcode.",
       "displayNameHint": "What other people will call you. Up to {max} characters.",
       "languagesHint": "Choose a language, then Add. Up to {max}.",
-      "textHint": "Up to {max} characters. Leave out contact details, and anything you want to keep private.",
+      "textHint": "Not shown to others for now. Up to {max} characters. Leave out contact details, and anything you want to keep private.",
+      "aboutMeHint": "Shown to people we suggest you to. Up to {max} characters. Leave out contact details, and anything you want to keep private.",
       "occupationHint": "Up to {max} characters. You don't need to name your employer.",
       "relationshipHistoryHint": "If more than one applies, choose the most recent.",
       "faithOtherHint": "Fill this in if you chose Other. Up to {max} characters.",
-      "acceptedFaithsHint": "Choose the answers you would accept in a partner. Leave this empty if it isn't a deal-breaker. If you choose any, people who haven't shared their faith won't match.",
+      "acceptedFaithsHint": "Choose the answers you would accept in a partner. Leave this empty if it isn't a deal-breaker. If you choose any, people who haven't shared their faith, or who keep it hidden, won't match.",
       "dealBreakersIntro": "For each question, choose the answers you would accept in a partner. You won't be matched with anyone else. Leave a question empty if it isn't a deal-breaker.",
       "acceptedLanguagesHint": "A partner needs to speak at least one of these. Up to {max}.",
       "acceptedCountriesHint": "Where a partner can live. Up to {max}.",
+      "preferencesIntro": "You'll only be suggested to people whose preferences you fit, too.",
+      "ageHint": "From {min} to {max}.",
+      "searchAreaHint": "This is about where people live now. If you live in different countries, at least one of you must be open to relocating.",
+      "searchAreaHintWithRegion": "This is about where people live now. Your region is {region}. If you live in different countries, at least one of you must be open to relocating.",
       "faithElsewhere": "Faith can be a deal-breaker too. Set it under <link>Faith and worldview</link>.",
       "mustHaveChildren": "They must have children",
       "mustNotHaveChildren": "They must not have children"
@@ -77,6 +126,7 @@
       "faithOther": "Describe your faith or worldview",
       "importance": "How important is a partner's faith to you?",
       "acceptedFaiths": "Deal-breaker: faiths you accept",
+      "faithDisplayed": "Your faith is shown to others",
       "relationshipHistory": "Relationship history",
       "hasChildren": "Do you have children?",
       "wantsChildren": "Do you want children?",
@@ -85,6 +135,9 @@
       "lookingFor": "What I'm looking for",
       "education": "Education",
       "occupation": "Occupation",
+      "ageMin": "Youngest age",
+      "ageMax": "Oldest age",
+      "searchArea": "Where to look",
       "acceptedCountries": "Countries you accept",
       "acceptedLanguages": "Languages you accept",
       "acceptedRelationshipHistories": "Relationship histories you accept",
@@ -101,9 +154,13 @@
         "label": "I agree that MatchMadeOnX stores my answers about faith and uses them to find my matches.",
         "hint": "These answers can reveal your beliefs, so we need your clear permission. Sharing them is optional. You can withdraw your permission here at any time, which deletes the answers."
       },
+      "faithDisplay": {
+        "label": "I agree that MatchMadeOnX shows my faith or worldview to people it suggests me to.",
+        "hint": "This is optional. If you leave it empty, your faith stays hidden and is only used to find your matches. You then won't be suggested to people who have a faith deal-breaker, because that would reveal it."
+      },
       "given": "You agreed to this on {date}.",
       "withdrawTitle": "Withdraw your consent",
-      "withdrawSeeking": "This deletes who you want to meet. You'll need to answer again before you can use the rest of MatchMadeOnX.",
+      "withdrawSeeking": "This deletes who you want to meet. You'll need to answer again before you can use the rest of MatchMadeOnX. Your likes, passes, and matches are kept.",
       "withdrawFaith": "This deletes your answers about faith, including the deal-breaker. The rest of your profile stays the same.",
       "withdraw": "Withdraw consent and delete these answers"
     },
@@ -131,6 +188,11 @@
         "YES": "Yes",
         "NO": "No",
         "MAYBE": "Maybe"
+      },
+      "searchArea": {
+        "MY_COUNTRY": "My country only",
+        "MY_REGION": "My region",
+        "ANYWHERE": "Anywhere"
       },
       "education": {
         "SOME_SCHOOL": "Some schooling",
@@ -175,19 +237,21 @@
       "choiceRequired": "Choose an answer.",
       "tooManyChoices": "Remove some choices to fit the limit.",
       "cityInvalid": "Enter only the name of your city or region, without an address or postcode.",
+      "ageInvalid": "Enter a whole number that fits the limits.",
+      "ageRangeInvalid": "The oldest age can't be lower than the youngest.",
       "consentRequired": "We can't save these answers unless you agree.",
       "invalid": "This value isn't valid."
     }
   },
   "Readiness": {
     "title": "Your readiness answers",
-    "onlyYou": "Only you can see these answers.",
+    "onlyYou": "Other people can't see these answers. If you and someone we suggest gave the same answer on marriage timeline or family, we may tell you both that you have it in common.",
     "profile": "Go to your profile",
     "form": {
       "title": "Are you ready for marriage?",
       "intro": "Seven short questions, so that everyone you meet here is looking for the same kind of commitment. There is no score. Please answer honestly.",
       "reconfirm": "It has been {months} months or more since you answered. Please check that your answers are still true, change any that aren't, and submit them again.",
-      "privacy": "Your answers decide whether you can enter matching. For now, only you can see them.",
+      "privacy": "Your answers decide whether you can enter matching. Your marriage timeline and family answers also help us find people who fit you. If someone gave the same answer, we may tell you both that you have it in common.",
       "waitNotice": "Please check your answers before you submit. If they don't fit what matching is for, you can answer again after {days} days.",
       "submit": "Submit my answers"
     },

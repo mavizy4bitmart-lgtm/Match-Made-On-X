@@ -20,11 +20,11 @@ A dating web app for adults ready for marriage-oriented relationships, open to e
 docs/                      # decisions.md (why we chose things), privacy.md
 e2e/                       # Playwright tests; support/ holds their helpers
 messages/                  # UI text, one JSON file per language (en.json is the source)
-prisma/                    # schema.prisma and migrations
+prisma/                    # schema.prisma, migrations, and demo data (seed.ts)
 src/
   app/[locale]/            # pages and layouts; every page lives under [locale]
     (auth)/                # sign-up, login, verification, reset, and account deletion; actions.ts
-    app/                   # pages for people who may enter matching
+    app/                   # today's suggestions; matches/ lists mutual likes; actions.ts
     profile/               # view and edit your own profile; actions.ts
     readiness/             # your result and answers; questions/ is the form; actions.ts
     globals.css            # all shared styles
@@ -34,6 +34,7 @@ src/
   lib/                     # shared server code: env.ts, db.ts, rate-limit.ts
     auth/                  # Better Auth setup, session checks, age and input rules
     email/                 # EmailSender and the emails we send
+    matching/              # filters, score, reasons, daily suggestions, matches
     profile/               # profile options, validation, consent, completeness, loading and saving
     readiness/             # questionnaire options, the gate, waiting periods, loading and saving
   global.ts                # type checking for translation keys
@@ -49,6 +50,8 @@ prisma7.config.ts          # Prisma settings
 - Call `requireCompleteProfile()` from `src/lib/profile/profile.ts` instead for anything that needs only a finished profile
 - Call `requireReadiness()` from `src/lib/readiness/readiness.ts` for anything to do with matching; it also checks the profile
 - Keep who may enter matching in `src/lib/readiness/gate.ts`, apart from any matching score
+- Keep matching filters in `src/lib/matching/filters.ts` and the score in `score.ts`; never mix the two
+- Show people's details to others only through `toCard()` in `src/lib/matching/card.ts`
 - Save faith and "who I want to meet" only through `src/lib/profile/consent.ts`, which checks consent
 - Import `Link` and `redirect` from `@/i18n/navigation`, not from Next.js
 - To add an environment variable, update `src/lib/env.ts`, `.env.example`, and `.github/workflows/ci.yml`
@@ -132,6 +135,7 @@ npm run typecheck        # type check
 npm run build            # production build
 npm run start            # run the production build
 npx prisma migrate dev   # create/apply DB migrations
+npm run seed             # add or refresh 60 demo people in the local database
 npx prisma generate      # regenerate the Prisma client after a schema change
 ```
 

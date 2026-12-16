@@ -70,7 +70,7 @@ test("create a profile section by section, then reach the questionnaire", async 
   page,
 }) => {
   const email = await logInAsNewUser(page);
-  await expect(page.getByText("0 of 12 required answers done")).toBeVisible();
+  await expect(page.getByText("0 of 15 required answers done")).toBeVisible();
   await page.goto("/app");
   await expectHeading(page, t.title);
 
@@ -88,7 +88,7 @@ test("create a profile section by section, then reach the questionnaire", async 
     .selectOption({ label: "Yoruba" });
   await save(page);
   await expectSaved(page);
-  await expect(page.getByText("5 of 12 required answers done")).toBeVisible();
+  await expect(page.getByText("5 of 15 required answers done")).toBeVisible();
   await expect(page.getByText("أمارا")).toBeVisible();
   await expect(page.getByText("English and Yoruba")).toBeVisible();
 
@@ -114,7 +114,22 @@ test("create a profile section by section, then reach the questionnaire", async 
   await save(page);
   await expectSaved(page);
 
-  // One answer short: still not allowed in.
+  await edit(page, "preferences");
+  await expect(
+    page.getByText("Your region is Sub-Saharan Africa"),
+  ).toBeVisible();
+  await page.getByLabel(fields.ageMin).fill("40");
+  await page.getByLabel(fields.ageMax).fill("30");
+  await radio(page, fields.searchArea, options.searchArea.MY_REGION).check();
+  await save(page);
+  await expect(page.getByLabel(fields.ageMax)).toHaveAccessibleDescription(
+    new RegExp(t.fieldErrors.ageRangeInvalid),
+  );
+  await page.getByLabel(fields.ageMax).fill("50");
+  await save(page);
+  await expectSaved(page);
+
+  // One section short: still not allowed in.
   await page.goto("/app");
   await expectHeading(page, t.title);
 
@@ -134,6 +149,9 @@ test("create a profile section by section, then reach the questionnaire", async 
     relationshipHistory: "WIDOWED",
     hasChildren: false,
     aboutMe: "First line\nSecond line",
+    ageMin: 40,
+    ageMax: 50,
+    searchArea: "MY_REGION",
     education: null,
     seeking: { genders: ["MAN"] },
     faith: null,
@@ -277,7 +295,7 @@ test.describe("consent", () => {
     await page.goto("/app");
     await expectHeading(page, t.title);
     await expect(
-      page.getByText("11 of 12 required answers done"),
+      page.getByText("14 of 15 required answers done"),
     ).toBeVisible();
   });
 });

@@ -44,6 +44,14 @@ export function FaithFields({ options, one, many, error }: SectionFieldsProps) {
         defaultValue={many("acceptedFaiths")}
         error={error("acceptedFaiths")}
       />
+      <FormField
+        type="checkbox"
+        name="displayConsent"
+        label={t("consent.faithDisplay.label")}
+        hint={t("consent.faithDisplay.hint")}
+        defaultChecked={one("displayConsent") === "on"}
+        error={error("displayConsent")}
+      />
     </>
   );
 }

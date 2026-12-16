@@ -1,5 +1,11 @@
+import { randomUUID } from "node:crypto";
 import { PrismaPg } from "@prisma/adapter-pg";
-import { type Prisma, PrismaClient } from "../../src/generated/prisma/client";
+import {
+  type Faith,
+  type Gender,
+  type Prisma,
+  PrismaClient,
+} from "../../src/generated/prisma/client";
 import { DATABASE_URL } from "./settings";
 
 async function withDb<T>(work: (db: PrismaClient) => Promise<T>): Promise<T> {
@@ -31,10 +37,17 @@ export function findProfile(email: string) {
   );
 }
 
+interface ProfileChanges extends Partial<Prisma.ProfileUncheckedCreateInput> {
+  genders?: Gender[];
+  /** A faith, and whether they agreed to show it. */
+  believes?: { faith: Faith; shown: boolean };
+}
+
 /** Saves every required answer directly, for tests about what happens afterwards. */
 export function addCompleteProfile(
   email: string,
   displayName: string,
+  { genders = ["MAN"], believes, ...changes }: ProfileChanges = {},
 ): Promise<void> {
   return withDb(async (db) => {
     const { id } = await db.user.findUniqueOrThrow({ where: { email } });
@@ -52,17 +65,69 @@ export function addCompleteProfile(
         willingToRelocate: "MAYBE",
         aboutMe: "Hello",
         lookingFor: "Someone kind",
+        ageMin: 18,
+        ageMax: 99,
+        searchArea: "ANYWHERE",
+        ...changes,
         seeking: {
           create: {
-            genders: ["MAN"],
+            genders,
             consentedAt: new Date(),
             // Must match CONSENT_VERSIONS, or the form would ask for consent again.
             consentVersion: "2026-12-16",
           },
         },
+        faith: believes && {
+          create: {
+            faith: believes.faith,
+            consentedAt: new Date(),
+            consentVersion: "2026-12-16",
+            displayConsentedAt: believes.shown ? new Date() : null,
+            displayConsentVersion: believes.shown ? "2026-12-16" : null,
+          },
+        },
       },
     });
   });
+}
+
+/** Adds a confirmed person who never needs to log in. Returns their user ID. */
+export function addUser(email: string, dateOfBirth: Date): Promise<string> {
+  return withDb(async (db) => {
+    const { id } = await db.user.create({
+      data: {
+        id: randomUUID(),
+        email,
+        emailVerified: true,
+        name: "",
+        dateOfBirth,
+        termsAcceptedAt: new Date(),
+        locale: "en",
+      },
+    });
+    return id;
+  });
+}
+
+export function setDateOfBirth(email: string, dateOfBirth: Date) {
+  return withDb((db) =>
+    db.user.update({ where: { email }, data: { dateOfBirth } }),
+  );
+}
+
+/** Everyone this person has been suggested, in no particular order. */
+export function findSuggestions(email: string) {
+  return withDb((db) => db.suggestion.findMany({ where: { user: { email } } }));
+}
+
+/** Stands in for waiting until tomorrow. */
+export function moveSuggestionsToYesterday(email: string) {
+  return withDb((db) =>
+    db.suggestion.updateMany({
+      where: { user: { email } },
+      data: { suggestedOn: new Date(Date.now() - 24 * 60 * 60 * 1000) },
+    }),
+  );
 }
 
 /** Saves readiness answers directly. They pass unless `changes` says otherwise. */
@@ -116,6 +181,9 @@ export function countUserData(userId: string): Promise<number> {
       db.profileSeeking.count({ where }),
       db.profileFaith.count({ where }),
       db.readiness.count({ where }),
+      db.suggestion.count({
+        where: { OR: [where, { candidateId: userId }] },
+      }),
       db.verification.count({ where: { value: { contains: userId } } }),
     ]);
     return counts.reduce((sum, count) => sum + count, 0);

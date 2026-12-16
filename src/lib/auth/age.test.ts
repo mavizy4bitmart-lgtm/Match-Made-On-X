@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { isAdult, parseCalendarDate } from "@/lib/auth/age";
+import {
+  birthDatesAround,
+  getAge,
+  isAdult,
+  parseCalendarDate,
+} from "@/lib/auth/age";
 
 function born(value: string): Date {
   const date = parseCalendarDate(value);
@@ -45,6 +50,45 @@ describe("isAdult", () => {
     expect(isAdult(born("2030-01-01"), on("2026-06-15"))).toBe(false);
     expect(isAdult(new Date(Number.NaN), on("2026-06-15"))).toBe(false);
   });
+});
+
+describe("getAge", () => {
+  it("changes on the birthday", () => {
+    expect(getAge(born("1990-06-15"), on("2026-06-14"))).toBe(35);
+    expect(getAge(born("1990-06-15"), on("2026-06-15"))).toBe(36);
+  });
+
+  it("agrees with isAdult, including around Feb 29", () => {
+    for (const birth of ["2008-02-28", "2008-02-29", "2008-03-01"]) {
+      for (const day of ["2026-02-27", "2026-02-28", "2026-03-01"]) {
+        for (const hour of ["00", "12"]) {
+          const now = new Date(`${day}T${hour}:00:00Z`);
+          expect(getAge(born(birth), now) >= 18).toBe(
+            isAdult(born(birth), now),
+          );
+        }
+      }
+    }
+  });
+});
+
+describe("birthDatesAround", () => {
+  it.each(["2026-06-15", "2028-02-29", "2026-03-01", "2026-12-31"])(
+    "never leaves out anyone in the range on %s",
+    (day) => {
+      const now = on(day);
+      const { gte, lte } = birthDatesAround(30, 31, now);
+      for (let offset = -1200; offset <= 1200; offset++) {
+        const birth = new Date(now.getTime() - offset * 24 * 60 * 60 * 1000);
+        birth.setUTCFullYear(birth.getUTCFullYear() - 31);
+        birth.setUTCHours(0, 0, 0, 0);
+        const age = getAge(birth, now);
+        if (age === 30 || age === 31) {
+          expect(birth >= gte && birth <= lte, birth.toISOString()).toBe(true);
+        }
+      }
+    },
+  );
 });
 
 describe("parseCalendarDate", () => {

@@ -27,7 +27,7 @@ Adults (18+) who:
 - [x] Detailed profile (values, worldview, goals, deal-breakers)
 - [x] Account deletion
 - [x] Readiness onboarding questionnaire
-- [ ] Compatibility matching engine
+- [x] Compatibility matching: daily suggestions, likes, and matches
 - [ ] Messaging between mutual matches
 - [ ] Safety tools (report, block, photo/ID verification)
 - [ ] Admin moderation dashboard
@@ -64,6 +64,12 @@ npm run dev
 ```
 
 Open <http://localhost:3000>. You should see the home page.
+
+To try matching, add 60 invented people to your local database. Run it again whenever you like:
+
+```bash
+npm run seed
+```
 
 No real emails are sent. When you sign up or reset a password, the email and its link appear in the terminal running `npm run dev`.
 

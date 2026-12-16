@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { MINIMUM_AGE } from "@/lib/auth/age";
 import { firstFieldErrors } from "@/lib/field-errors";
 import { CONSENT_SECTIONS, LIMITS, OPTIONS, SECTIONS } from "./options";
 import { COUNTRY_CODES, LANGUAGE_CODES } from "./places-and-languages";
@@ -11,6 +12,8 @@ export const PROFILE_FIELD_ERRORS = [
   "choiceRequired",
   "tooManyChoices",
   "cityInvalid",
+  "ageInvalid",
+  "ageRangeInvalid",
   "consentRequired",
   "invalid",
 ] as const;
@@ -156,6 +159,29 @@ export const aboutSchema = z.object({
   occupation: optionalLine(LIMITS.occupation),
 });
 
+// `abort` keeps the range from also being checked when one age is wrong, which
+// would show a second, misleading error.
+const age = z
+  .string(code("ageInvalid"))
+  .trim()
+  .regex(/^\d{1,3}$/, { ...code("ageInvalid"), abort: true })
+  .transform(Number)
+  .refine((value) => value >= MINIMUM_AGE && value <= LIMITS.oldestAge, {
+    ...code("ageInvalid"),
+    abort: true,
+  });
+
+export const preferencesSchema = z
+  .object({
+    ageMin: age,
+    ageMax: age,
+    searchArea: choice(OPTIONS.searchArea),
+  })
+  .refine(({ ageMin, ageMax }) => ageMin <= ageMax, {
+    path: ["ageMax"],
+    ...code("ageRangeInvalid"),
+  });
+
 /** Deal-breakers are the answers someone accepts. None means it isn't one. */
 export const dealBreakersSchema = z.object({
   acceptedCountries: choices(COUNTRY_CODES, LIMITS.acceptedPlacesOrLanguages),
@@ -174,6 +200,7 @@ export type PlainAnswers =
   | z.infer<typeof basicsSchema>
   | z.infer<typeof familySchema>
   | z.infer<typeof aboutSchema>
+  | z.infer<typeof preferencesSchema>
   | z.infer<typeof dealBreakersSchema>;
 
 export const sectionSchema = z.enum(SECTIONS);

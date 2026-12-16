@@ -32,6 +32,9 @@ model User {
   profile   Profile?
   readiness Readiness?
 
+  suggestions Suggestion[] @relation("suggestions")
+  suggestedTo Suggestion[] @relation("suggestedTo")
+
   @@map("user")
 }
 
@@ -175,6 +178,15 @@ enum FaithImportance {
   @@map("faith_importance")
 }
 
+/// Where to look for a partner, by where each person lives now.
+enum SearchArea {
+  MY_COUNTRY
+  MY_REGION // see `src/lib/matching/regions.ts`
+  ANYWHERE
+
+  @@map("search_area")
+}
+
 /// Answers are empty until their section of the profile is saved.
 /// `src/lib/profile/completeness.ts` decides which ones are required.
 model Profile {
@@ -196,6 +208,11 @@ model Profile {
   occupation          String?
   aboutMe             String?
   lookingFor          String?
+
+  // Match preferences. Both ages are included in the range.
+  ageMin     Int?
+  ageMax     Int?
+  searchArea SearchArea?
 
   // Deal-breakers: the answers this person accepts in a partner.
   // Empty means the field is not a deal-breaker.
@@ -236,6 +253,10 @@ model ProfileFaith {
   acceptedFaiths Faith[]          @default([]) // a deal-breaker, as in Profile
   consentedAt    DateTime         @db.Timestamptz(3)
   consentVersion String // which wording they agreed to
+
+  // Showing their faith to other people is a separate consent. Empty means hidden.
+  displayConsentedAt    DateTime? @db.Timestamptz(3)
+  displayConsentVersion String?
 
   @@map("profile_faith")
 }
@@ -296,4 +317,28 @@ model Readiness {
   answeredAt           DateTime             @db.Timestamptz(3) // starts the waiting and reconfirmation periods
 
   @@map("readiness")
+}
+
+enum Decision {
+  LIKED
+  PASSED
+
+  @@map("decision")
+}
+
+/// One person shown to another, and what they decided. Two people match when each
+/// has liked the other: that is worked out from these rows and never stored.
+model Suggestion {
+  id          String    @id @default(uuid())
+  userId      String // who sees the suggestion
+  user        User      @relation("suggestions", fields: [userId], references: [id], onDelete: Cascade)
+  candidateId String // who is suggested
+  candidate   User      @relation("suggestedTo", fields: [candidateId], references: [id], onDelete: Cascade)
+  suggestedOn DateTime  @db.Date // the date in UTC, for the daily limit
+  decision    Decision? // empty until they like or pass
+  decidedAt   DateTime? @db.Timestamptz(3)
+
+  @@unique([userId, candidateId])
+  @@index([candidateId])
+  @@map("suggestion")
 }

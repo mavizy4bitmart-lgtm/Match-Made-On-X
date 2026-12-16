@@ -34,7 +34,11 @@ const saves = [
     section: "faith",
     table: db.profileFaith,
     save: (consented: boolean) =>
-      saveFaith(userId, { ...nothing, faith: "HINDU" }, consented),
+      saveFaith(
+        userId,
+        { ...nothing, faith: "HINDU" },
+        { toStore: consented, toDisplay: false },
+      ),
   },
 ] as const;
 
@@ -87,17 +91,49 @@ describe("faith", () => {
     { acceptedFaiths: ["JAIN"] },
   ])("needs consent for %j", async (answer) => {
     db.profileFaith.updateMany.mockResolvedValue({ count: 0 });
-    expect(await saveFaith(userId, { ...nothing, ...answer }, false)).toBe(
+    // Agreeing to show a faith isn't agreeing to store it.
+    const consented = { toStore: false, toDisplay: true };
+    expect(await saveFaith(userId, { ...nothing, ...answer }, consented)).toBe(
       "consentRequired",
     );
   });
 
   it("needs no consent to say nothing, and keeps nothing", async () => {
-    expect(await saveFaith(userId, nothing, false)).toBe("saved");
+    const consented = { toStore: false, toDisplay: false };
+    expect(await saveFaith(userId, nothing, consented)).toBe("saved");
     expect(db.profileFaith.deleteMany).toHaveBeenCalledWith({
       where: { userId },
     });
     expect(db.profile.upsert).not.toHaveBeenCalled();
+  });
+});
+
+describe("showing faith to others", () => {
+  const savedRow = () => db.profileFaith.updateMany.mock.calls[0][0].data;
+  const hidden = { displayConsentedAt: null, displayConsentVersion: null };
+  const hindu: FaithAnswers = { ...nothing, faith: "HINDU" };
+
+  beforeEach(() => {
+    db.profileFaith.updateMany.mockResolvedValue({ count: 1 });
+  });
+
+  it("records when they agreed, and to which wording", async () => {
+    await saveFaith(userId, hindu, { toStore: false, toDisplay: true });
+    expect(savedRow()).toMatchObject({
+      displayConsentedAt: expect.any(Date),
+      displayConsentVersion: CONSENT_VERSIONS.faithDisplay,
+    });
+  });
+
+  it("stops when the box is left empty", async () => {
+    await saveFaith(userId, hindu, { toStore: false, toDisplay: false });
+    expect(savedRow()).toMatchObject(hidden);
+  });
+
+  it("means nothing without a faith to show", async () => {
+    const answers: FaithAnswers = { ...nothing, importance: "VERY" };
+    await saveFaith(userId, answers, { toStore: false, toDisplay: true });
+    expect(savedRow()).toMatchObject(hidden);
   });
 });
 
