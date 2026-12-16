@@ -1,0 +1,24 @@
+name: matchmadeonx
+
+services:
+  db:
+    image: postgres:18.7
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?Missing. Run "cp .env.example .env" first}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Missing. Run "cp .env.example .env" first}
+      POSTGRES_DB: ${POSTGRES_DB:?Missing. Run "cp .env.example .env" first}
+    ports:
+      # Bound to localhost so other devices on the network can't reach the database.
+      - "127.0.0.1:5432:5432"
+    volumes:
+      # PostgreSQL 18 moved its data directory; older guides mount /var/lib/postgresql/data.
+      - db-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", 'pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  db-data:
