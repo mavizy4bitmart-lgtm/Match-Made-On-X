@@ -1,0 +1,29 @@
+# dependencies
+node_modules/
+
+# environment variables (only the placeholder file is committed)
+.env
+.env.*
+!.env.example
+
+# build output
+.next/
+out/
+build/
+*.tsbuildinfo
+next-env.d.ts
+
+# generated Prisma client (recreated by `npm install`)
+src/generated/
+
+# test reports
+coverage/
+test-results/
+playwright-report/
+blob-report/
+
+# logs
+*.log
+
+# operating system files
+.DS_Store

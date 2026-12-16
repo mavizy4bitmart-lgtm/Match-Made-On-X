@@ -33,23 +33,57 @@ Adults (18+) who:
 
 ## Tech Stack
 
-To be finalized in `docs/decisions.md`. Current plan:
+The reasons behind these choices are in `docs/decisions.md`.
 
 - Next.js + TypeScript
 - PostgreSQL + Prisma
-- Auth.js
+- next-intl for translations
+- Better Auth for login (planned)
 - Vitest / Playwright for tests
 - GitHub Actions for CI
 
 ## Getting Started
 
+You need:
+
+- [Node.js](https://nodejs.org) 26.15 or a later 26.x version (if you use nvm, run `nvm install`)
+- [Docker Desktop](https://www.docker.com/products/docker-desktop/), installed and running
+- Git
+
+Then:
+
 ```bash
-git clone <your-repo-url>
-cd serious-match
-cp .env.example .env   # fill in your own values
+git clone https://github.com/mavizy4bitmart-lgtm/Match-Made-On-X.git
+cd Match-Made-On-X
+cp .env.example .env    # the placeholder values work for local development
+docker compose up -d    # start the local database
 npm install
 npm run dev
 ```
+
+Open <http://localhost:3000>. You should see the home page.
+
+### Checks
+
+```bash
+npm run lint
+npm run format:check
+npm run typecheck
+npm run test
+npm run test:e2e        # downloads a test browser the first time
+npm run build
+```
+
+### If something goes wrong
+
+| What you see | What to do |
+|---|---|
+| `docker: command not found` | Open Docker Desktop once, then restart your terminal or editor |
+| `DATABASE_URL is missing` | Run `cp .env.example .env` |
+| `port is already allocated` on 5432 | Another PostgreSQL is running on your computer. Stop it, then try again |
+| `EBADENGINE` during `npm install` | Your Node.js version is wrong. Install the one in `.nvmrc` |
+
+To stop the database, run `docker compose stop`. Your data is kept.
 
 ## Privacy & Safety
 

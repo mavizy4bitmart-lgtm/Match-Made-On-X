@@ -15,7 +15,28 @@ A dating web app for adults ready for marriage-oriented relationships, open to e
 
 ## Project Structure
 
-<!-- Fill in after the project is set up, e.g. where routes, components, server logic, and tests live. -->
+```text
+.github/workflows/ci.yml   # checks run on every pull request and push to main
+docs/                      # decisions.md (why we chose things), privacy.md
+e2e/                       # Playwright tests
+messages/                  # UI text, one JSON file per language (en.json is the source)
+prisma/                    # schema.prisma and, later, migrations
+src/
+  app/[locale]/            # pages and layouts; every page lives under [locale]
+  generated/               # Prisma client; created by npm install, never edit
+  i18n/                    # language list, text direction, message loading
+  lib/                     # shared server code: env.ts, db.ts
+  global.ts                # type checking for translation keys
+  instrumentation.ts       # checks environment variables at startup
+  proxy.ts                 # language routing
+docker-compose.yml         # local PostgreSQL
+prisma7.config.ts          # Prisma settings
+```
+
+- Unit tests sit next to the code they test: `src/lib/env.ts` and `src/lib/env.test.ts`
+- `@/` in imports means `src/`
+- To add an environment variable, update `src/lib/env.ts`, `.env.example`, and `.github/workflows/ci.yml`
+- To add a language, follow the steps at the top of `src/i18n/routing.ts`
 
 ## How We Work
 
@@ -82,17 +103,20 @@ A dating web app for adults ready for marriage-oriented relationships, open to e
 
 ## Commands
 
-<!-- Update these once the project is set up so they match package.json exactly. -->
-
 ```bash
+cp .env.example .env     # first time only: create local settings
 docker compose up -d     # start the local database
 npm run dev              # start dev server
 npm run test             # unit tests
-npm run test:e2e         # end-to-end tests
+npm run test:e2e         # end-to-end tests (downloads Chromium the first time)
 npm run lint             # lint
+npm run format           # format code with Prettier
+npm run format:check     # check formatting (CI runs this)
 npm run typecheck        # type check
 npm run build            # production build
+npm run start            # run the production build
 npx prisma migrate dev   # create/apply DB migrations
+npx prisma generate      # regenerate the Prisma client after a schema change
 ```
 
 ## Definition of Done
