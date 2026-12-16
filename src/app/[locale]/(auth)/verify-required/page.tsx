@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
-import { redirect } from "@/i18n/navigation";
+import { Link, redirect } from "@/i18n/navigation";
 import { getSession } from "@/lib/auth/session";
 import { LogOutButton } from "../log-out-button";
 import { ResendForm } from "./resend-form";
@@ -20,6 +20,7 @@ export default async function VerifyRequiredPage() {
     return redirect({ href: "/app", locale: await getLocale() });
   }
   const t = await getTranslations("Auth.verifyRequired");
+  const tProfile = await getTranslations("Profile");
 
   return (
     <main>
@@ -27,6 +28,9 @@ export default async function VerifyRequiredPage() {
       <p>{t("body", { email: session.user.email })}</p>
       <ResendForm />
       <LogOutButton />
+      <p>
+        <Link href="/delete-account">{tProfile("deleteAccount")}</Link>
+      </p>
     </main>
   );
 }

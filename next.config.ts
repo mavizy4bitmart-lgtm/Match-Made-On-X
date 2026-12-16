@@ -6,6 +6,8 @@ const nextConfig: NextConfig = {
   // CLAUDE.md is our single source of project rules, so both of its writers are off.
   agentRules: false,
   experimental: { agentUpgrade: false },
+  // `next dev` would otherwise print what people enter in forms to the terminal.
+  logging: { serverFunctions: false },
 };
 
 const withNextIntl = createNextIntlPlugin();

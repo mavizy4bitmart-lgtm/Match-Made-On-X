@@ -1,0 +1,253 @@
+/*
+ * Small shared styles, written for phones first. Use start/end and inline/block
+ * properties instead of left/right, so right-to-left languages work unchanged.
+ */
+
+:root {
+  --text: #1f1b24;
+  --muted: #5c5566;
+  --background: #ffffff;
+  --surface: #f6f3f8;
+  --border: #81798c;
+  --accent: #7a1f4f;
+  --error: #b3261e;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  color: var(--text);
+  background: var(--background);
+  font-family: system-ui, sans-serif;
+  line-height: 1.5;
+}
+
+main {
+  max-inline-size: 36rem;
+  margin-inline: auto;
+  padding: 1.5rem 1rem 4rem;
+  /* Long unbroken text must wrap, not widen the page. */
+  overflow-wrap: anywhere;
+}
+
+h1 {
+  font-size: 1.75rem;
+  line-height: 1.2;
+}
+
+h2 {
+  font-size: 1.25rem;
+  margin: 0;
+}
+
+a {
+  color: var(--accent);
+}
+
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.field,
+.picker,
+fieldset {
+  margin-block: 1.5rem;
+}
+
+.picker > .field {
+  margin-block: 0;
+}
+
+.field > label,
+legend {
+  display: block;
+  padding: 0;
+  font-weight: 600;
+}
+
+fieldset {
+  min-inline-size: 0;
+  margin-inline: 0;
+  padding: 0;
+  border: 0;
+}
+
+input:not([type="checkbox"], [type="radio"]),
+select,
+textarea {
+  inline-size: 100%;
+  min-block-size: 2.75rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  color: inherit;
+  background: var(--background);
+  /* Below 16px, iPhones zoom in when a field gets focus. */
+  font: inherit;
+}
+
+input[type="checkbox"],
+input[type="radio"] {
+  flex: none;
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  accent-color: var(--accent);
+}
+
+/* A single checkbox sits beside its label. */
+.field:has(> input[type="checkbox"]) {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 0.75rem;
+  align-items: start;
+}
+
+.field:has(> input[type="checkbox"]) > label {
+  grid-column: 2;
+  grid-row: 1;
+  font-weight: 400;
+}
+
+.field:has(> input[type="checkbox"]) > input {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.field:has(> input[type="checkbox"]) > p {
+  grid-column: 2;
+}
+
+.choice {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-block-size: 2.75rem;
+}
+
+[aria-invalid="true"]:not(fieldset) {
+  border-color: var(--error) !important;
+}
+
+.hint,
+.error {
+  margin-block: 0.25rem;
+}
+
+.hint,
+.muted {
+  color: var(--muted);
+}
+
+.error,
+[role="alert"] {
+  color: var(--error);
+}
+
+button {
+  min-block-size: 2.75rem;
+  padding: 0.5rem 1.25rem;
+  border: 1px solid var(--accent);
+  border-radius: 0.5rem;
+  color: #ffffff;
+  background: var(--accent);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+button.secondary {
+  color: var(--accent);
+  background: var(--background);
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.picker-row {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.picker-row > select {
+  min-inline-size: 0;
+}
+
+.picker-row > button {
+  flex: none;
+  align-self: start;
+}
+
+.chosen {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chosen > li {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding-inline-start: 0.75rem;
+  border-radius: 0.5rem;
+  background: var(--surface);
+}
+
+.chosen button {
+  min-inline-size: 2.75rem;
+  padding-inline: 0.5rem;
+  border-color: transparent;
+  background: transparent;
+}
+
+progress {
+  inline-size: 100%;
+  accent-color: var(--accent);
+}
+
+.card {
+  margin-block: 1rem;
+  padding: 1rem;
+  border-radius: 0.75rem;
+  background: var(--surface);
+}
+
+.card-heading {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+dl {
+  margin-block: 1rem;
+}
+
+dt {
+  color: var(--muted);
+}
+
+dd {
+  margin: 0 0 0.75rem;
+}
+
+.multiline {
+  white-space: pre-line;
+}
+
+.visually-hidden {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

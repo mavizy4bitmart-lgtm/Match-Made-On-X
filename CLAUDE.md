@@ -23,14 +23,17 @@ messages/                  # UI text, one JSON file per language (en.json is the
 prisma/                    # schema.prisma and migrations
 src/
   app/[locale]/            # pages and layouts; every page lives under [locale]
-    (auth)/                # sign-up, login, verification, and reset pages; actions.ts
-    app/                   # pages for logged-in, verified users
+    (auth)/                # sign-up, login, verification, reset, and account deletion; actions.ts
+    app/                   # pages for people with a complete profile
+    profile/               # view and edit your own profile; actions.ts
+    globals.css            # all shared styles
   components/              # shared UI
   generated/               # Prisma client; created by npm install, never edit
   i18n/                    # language list, text direction, message loading, links and redirects
   lib/                     # shared server code: env.ts, db.ts, rate-limit.ts
     auth/                  # Better Auth setup, session checks, age and input rules
     email/                 # EmailSender and the emails we send
+    profile/               # profile options, validation, consent, completeness, loading and saving
   global.ts                # type checking for translation keys
   instrumentation.ts       # checks environment variables at startup
   proxy.ts                 # language routing
@@ -41,6 +44,8 @@ prisma7.config.ts          # Prisma settings
 - Unit tests sit next to the code they test: `src/lib/env.ts` and `src/lib/env.test.ts`
 - `@/` in imports means `src/`
 - Call `requireVerifiedUser()` from `src/lib/auth/session.ts` wherever protected data is loaded
+- Call `requireCompleteProfile()` from `src/lib/profile/profile.ts` instead for anything that needs a finished profile
+- Save faith and "who I want to meet" only through `src/lib/profile/consent.ts`, which checks consent
 - Import `Link` and `redirect` from `@/i18n/navigation`, not from Next.js
 - To add an environment variable, update `src/lib/env.ts`, `.env.example`, and `.github/workflows/ci.yml`
 - To add a language, follow the steps at the top of `src/i18n/routing.ts`

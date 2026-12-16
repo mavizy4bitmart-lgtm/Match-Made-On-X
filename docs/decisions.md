@@ -15,6 +15,61 @@ To add one, copy this shape:
 
 ---
 
+## 2026-12-16: Sensitive answers live in their own tables, with consent
+
+**What:** Faith and "who I want to meet" each have a table whose consent date and wording version are mandatory. Withdrawing consent deletes the row. "Who I want to meet" counts as sensitive because, with gender, it can reveal sexual orientation.
+**Why:** The database itself blocks saving these answers without consent, and withdrawal can't miss a field.
+**Alternatives:** Columns on the profile plus a consent log. It keeps a history, but only our code would enforce consent. One consent for both: anyone unwilling to share their faith couldn't use the app.
+**Trade-off:** No record remains of consent that was withdrawn. See the open questions in `privacy.md`.
+
+## 2026-12-16: Faith and worldview options
+
+**What:** One flat list of 17 options plus "Other" with free text, sorted alphabetically in the reader's language. "Prefer not to say" is preselected and saves nothing.
+**Why:** It covers the largest religions, smaller ones with worldwide communities, and people with none. Alphabetical order ranks no belief above another.
+**Alternatives:** Including branches, such as Catholic or Sunni. They matter to many couples, but offering them for only some religions would be unfair.
+**Trade-off:** Matching can't compare the text people write for "Other".
+**Revisit when:** We design matching. Branches could then be added for every religion at once.
+
+## 2026-12-16: Deal-breakers are lists of accepted answers
+
+**What:** For each field, people choose the answers they would accept. An empty list means it isn't a deal-breaker. Languages need one in common. Someone who hasn't shared their faith doesn't meet a faith deal-breaker.
+**Why:** It can express "Hindu, Sikh, or Jain", and it keeps hard filters apart from scored preferences.
+**Alternatives:** One "must match mine" switch per field. Simpler, but it can only mean "the same as me".
+**Limits:** Education isn't offered, because it is optional and people who left it blank would be excluded without knowing why.
+
+## 2026-12-16: The profile is saved in six sections
+
+**What:** Each section is its own form. Columns can be empty, and `src/lib/profile/completeness.ts` decides what is required before `/app` opens.
+**Why:** Short forms suit phones, and nobody loses a long form halfway.
+**Alternatives:** One long form, which could make the columns mandatory in the database.
+
+## 2026-12-16: City or region is free text
+
+**What:** People type it. We turn away coordinates, long numbers, and most postcodes.
+**Why:** A worldwide city list needs a large dataset or an outside service.
+**Trade-off:** Some addresses can get through, some cities with long numbers in their name are refused, and matching can compare countries but not distances.
+**Revisit when:** Matching needs approximate distance.
+
+## 2026-12-16: Country and language names come from JavaScript's `Intl`
+
+**What:** We keep lists of standard codes. Names are produced on the server, in the reader's language.
+**Why:** They are translated for free. Browsers can word names differently from our server, so they never produce them.
+**Alternatives:** Names in `messages/`: full control, but about 460 strings per language.
+**Watch out:** The names follow Unicode's choices, including for disputed places.
+
+## 2026-12-16: One plain stylesheet
+
+**What:** `src/app/[locale]/globals.css`, with no styling package. It uses start and end instead of left and right, for right-to-left languages.
+**Why:** The forms need readable, touch-sized controls now, and the app has no design yet.
+**Revisit when:** We design the app properly.
+
+## 2026-12-16: Deleting an account needs the password, and happens at once
+
+**What:** Better Auth's `deleteUser`, called from our own action. The database removes everything linked to the user, and a hook removes emailed links.
+**Why:** A password stops someone with an open session from deleting the account. There is no waiting period, so "deleted" means deleted.
+**Watch out:** For recent logins, Better Auth skips the password check when the password is empty. Our validation must keep rejecting an empty one; a browser test covers this.
+**Alternatives:** Confirming by email, which depends on email delivery. A grace period, which keeps data people asked us to delete.
+
 ## 2026-12-16: Accounts use Server Actions, with no public Better Auth route
 
 **What:** Forms call our own Server Actions, which validate, rate-limit, and then call Better Auth on the server. We don't add its usual `/api/auth` route.

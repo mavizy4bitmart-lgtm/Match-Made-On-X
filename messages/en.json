@@ -8,8 +8,175 @@
     "logIn": "Log in"
   },
   "AppPage": {
-    "title": "You're logged in",
-    "body": "Your profile and matches will appear here."
+    "title": "Your profile is ready",
+    "body": "Your matches will appear here.",
+    "profile": "View or edit your profile"
+  },
+  "Profile": {
+    "title": "Your profile",
+    "intro": "Finish the required answers to start using MatchMadeOnX. For now, only you can see your profile.",
+    "complete": "Your required answers are done. You can change them at any time.",
+    "progress": "{answered} of {total} required answers done",
+    "saved": "Your answers are saved.",
+    "withdrawn": "Your consent is withdrawn and those answers are deleted.",
+    "continue": "Continue",
+    "edit": "Edit {section}",
+    "notAnswered": "Not answered",
+    "deleteAccount": "Delete your account",
+    "status": {
+      "done": "Done",
+      "toDo": "To do",
+      "optional": "Optional"
+    },
+    "sections": {
+      "basics": "The basics",
+      "seeking": "Who you want to meet",
+      "faith": "Faith and worldview",
+      "family": "Family and future",
+      "about": "About you",
+      "deal-breakers": "Deal-breakers"
+    },
+    "form": {
+      "submit": "Save",
+      "back": "Back to your profile",
+      "optional": "{label} (optional)",
+      "choose": "Choose one",
+      "noAnswer": "No answer",
+      "preferNotToSay": "Prefer not to say",
+      "noPreference": "No preference",
+      "chooseAny": "Choose all that apply.",
+      "add": "Add",
+      "remove": "Remove {name}",
+      "chosen": "Chosen: {label}",
+      "added": "{name} added",
+      "removed": "{name} removed",
+      "cityHint": "The name only, up to {max} characters. Never enter an address or postcode.",
+      "displayNameHint": "What other people will call you. Up to {max} characters.",
+      "languagesHint": "Choose a language, then Add. Up to {max}.",
+      "textHint": "Up to {max} characters. Leave out contact details, and anything you want to keep private.",
+      "occupationHint": "Up to {max} characters. You don't need to name your employer.",
+      "relationshipHistoryHint": "If more than one applies, choose the most recent.",
+      "faithOtherHint": "Fill this in if you chose Other. Up to {max} characters.",
+      "acceptedFaithsHint": "Choose the answers you would accept in a partner. Leave this empty if it isn't a deal-breaker. If you choose any, people who haven't shared their faith won't match.",
+      "dealBreakersIntro": "For each question, choose the answers you would accept in a partner. You won't be matched with anyone else. Leave a question empty if it isn't a deal-breaker.",
+      "acceptedLanguagesHint": "A partner needs to speak at least one of these. Up to {max}.",
+      "acceptedCountriesHint": "Where a partner can live. Up to {max}.",
+      "faithElsewhere": "Faith can be a deal-breaker too. Set it under <link>Faith and worldview</link>.",
+      "mustHaveChildren": "They must have children",
+      "mustNotHaveChildren": "They must not have children"
+    },
+    "fields": {
+      "displayName": "Display name",
+      "gender": "Gender",
+      "country": "Country",
+      "city": "City or region",
+      "languages": "Languages you speak",
+      "genders": "I want to meet",
+      "faith": "Your faith or worldview",
+      "faithOther": "Describe your faith or worldview",
+      "importance": "How important is a partner's faith to you?",
+      "acceptedFaiths": "Deal-breaker: faiths you accept",
+      "relationshipHistory": "Relationship history",
+      "hasChildren": "Do you have children?",
+      "wantsChildren": "Do you want children?",
+      "willingToRelocate": "Would you relocate?",
+      "aboutMe": "About me",
+      "lookingFor": "What I'm looking for",
+      "education": "Education",
+      "occupation": "Occupation",
+      "acceptedCountries": "Countries you accept",
+      "acceptedLanguages": "Languages you accept",
+      "acceptedRelationshipHistories": "Relationship histories you accept",
+      "acceptedHasChildren": "Children your partner already has",
+      "acceptedWantsChildren": "Answers you accept on wanting children",
+      "acceptedWillingToRelocate": "Answers you accept on relocating"
+    },
+    "consent": {
+      "seeking": {
+        "label": "I agree that MatchMadeOnX stores who I want to meet and uses it to find my matches.",
+        "hint": "Together with your gender, this can reveal your sexual orientation, so we need your clear permission. You need to answer this to use MatchMadeOnX. You can withdraw your permission here at any time, which deletes the answer."
+      },
+      "faith": {
+        "label": "I agree that MatchMadeOnX stores my answers about faith and uses them to find my matches.",
+        "hint": "These answers can reveal your beliefs, so we need your clear permission. Sharing them is optional. You can withdraw your permission here at any time, which deletes the answers."
+      },
+      "given": "You agreed to this on {date}.",
+      "withdrawTitle": "Withdraw your consent",
+      "withdrawSeeking": "This deletes who you want to meet. You'll need to answer again before you can use the rest of MatchMadeOnX.",
+      "withdrawFaith": "This deletes your answers about faith, including the deal-breaker. The rest of your profile stays the same.",
+      "withdraw": "Withdraw consent and delete these answers"
+    },
+    "options": {
+      "gender": {
+        "WOMAN": "Woman",
+        "MAN": "Man",
+        "NON_BINARY": "Non-binary"
+      },
+      "relationshipHistory": {
+        "NEVER_MARRIED": "Never married",
+        "DIVORCED": "Divorced",
+        "WIDOWED": "Widowed"
+      },
+      "yesNo": {
+        "YES": "Yes",
+        "NO": "No"
+      },
+      "wantsChildren": {
+        "YES": "Yes",
+        "NO": "No",
+        "OPEN": "Open to it"
+      },
+      "willingToRelocate": {
+        "YES": "Yes",
+        "NO": "No",
+        "MAYBE": "Maybe"
+      },
+      "education": {
+        "SOME_SCHOOL": "Some schooling",
+        "SECONDARY": "Secondary or high school",
+        "VOCATIONAL": "Trade or vocational training",
+        "SOME_UNIVERSITY": "Some university or college",
+        "BACHELOR": "Bachelor's degree",
+        "MASTER": "Master's degree",
+        "DOCTORATE": "Doctorate",
+        "OTHER": "Other"
+      },
+      "faith": {
+        "AGNOSTIC": "Agnostic",
+        "ATHEIST": "Atheist",
+        "BAHAI": "Bahá’í",
+        "BUDDHIST": "Buddhist",
+        "CHRISTIAN": "Christian",
+        "HINDU": "Hindu",
+        "JAIN": "Jain",
+        "JEWISH": "Jewish",
+        "MUSLIM": "Muslim",
+        "NOT_RELIGIOUS": "Not religious",
+        "PAGAN": "Pagan",
+        "SHINTO": "Shinto",
+        "SIKH": "Sikh",
+        "SPIRITUAL": "Spiritual but not religious",
+        "TAOIST": "Taoist",
+        "TRADITIONAL": "Traditional or Indigenous religion",
+        "ZOROASTRIAN": "Zoroastrian",
+        "OTHER": "Other"
+      },
+      "faithImportance": {
+        "NOT_IMPORTANT": "Not important",
+        "SOMEWHAT": "Somewhat important",
+        "VERY": "Very important"
+      }
+    },
+    "fieldErrors": {
+      "textRequired": "Fill this in.",
+      "textInvalid": "Use letters or numbers, without hidden characters.",
+      "textTooLong": "This is too long. Shorten it to fit the limit.",
+      "choiceRequired": "Choose an answer.",
+      "tooManyChoices": "Remove some choices to fit the limit.",
+      "cityInvalid": "Enter only the name of your city or region, without an address or postcode.",
+      "consentRequired": "We can't save these answers unless you agree.",
+      "invalid": "This value isn't valid."
+    }
   },
   "TermsPage": {
     "title": "Terms",
@@ -86,7 +253,19 @@
       "wrongCredentials": "That email and password don't match.",
       "tooManyAttempts": "Too many attempts. Wait a while, then try again.",
       "linkInvalid": "This link has expired or was already used.",
-      "unexpected": "Something went wrong. Please try again."
+      "unexpected": "Something went wrong. Please try again.",
+      "wrongPassword": "That password isn't right. Your account has not been deleted."
+    },
+    "deleteAccount": {
+      "title": "Delete your account",
+      "body": "This permanently deletes your account, your profile, and all of your answers. You can't undo it.",
+      "submit": "Delete my account forever",
+      "back": "Keep my account"
+    },
+    "accountDeleted": {
+      "title": "Your account is deleted",
+      "body": "Your account, profile, and answers are gone.",
+      "home": "Go to the home page"
     }
   },
   "Email": {

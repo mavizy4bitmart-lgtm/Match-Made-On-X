@@ -1,9 +1,8 @@
 "use client";
 
-import { useLocale, useTranslations } from "next-intl";
-import { type ReactNode, useActionState, useEffect, useRef } from "react";
-import { FormStatus } from "@/components/form-status";
-import { SubmitButton } from "@/components/submit-button";
+import { useTranslations } from "next-intl";
+import { type ReactNode, useActionState } from "react";
+import { ActionForm } from "@/components/action-form";
 import type { FormState } from "./form-state";
 
 interface AuthFormProps {
@@ -18,7 +17,7 @@ interface AuthFormProps {
   }) => ReactNode;
 }
 
-/** What every account form shares: its language, results, and keyboard focus. */
+/** A form whose results are described under `Auth` in the messages files. */
 export function AuthForm({
   action,
   submitLabel,
@@ -27,38 +26,23 @@ export function AuthForm({
   children,
 }: AuthFormProps) {
   const t = useTranslations("Auth");
-  const locale = useLocale();
   const [state, formAction] = useActionState(action, {});
-  const formRef = useRef<HTMLFormElement>(null);
-
-  useEffect(() => {
-    formRef.current
-      ?.querySelector<HTMLElement>('[aria-invalid="true"]')
-      ?.focus();
-  }, [state]);
 
   const fieldError = (name: string) => {
     const code = state.fieldErrors?.[name];
     return code && t(`fieldErrors.${code}`);
   };
-  const isDone = state.success && afterSuccess !== undefined;
 
   return (
-    // noValidate: the browser's own messages would ignore the app's language.
-    <form ref={formRef} action={formAction} noValidate>
-      <FormStatus
-        error={state.formError && t(`formErrors.${state.formError}`)}
-        success={state.success && successMessage}
-      />
-      {isDone ? (
-        afterSuccess
-      ) : (
-        <>
-          <input type="hidden" name="locale" value={locale} />
-          {children?.({ state, fieldError })}
-          <SubmitButton>{submitLabel}</SubmitButton>
-        </>
-      )}
-    </form>
+    <ActionForm
+      state={state}
+      formAction={formAction}
+      submitLabel={submitLabel}
+      error={state.formError && t(`formErrors.${state.formError}`)}
+      success={state.success ? successMessage : undefined}
+      done={state.success ? afterSuccess : undefined}
+    >
+      {children?.({ state, fieldError })}
+    </ActionForm>
   );
 }

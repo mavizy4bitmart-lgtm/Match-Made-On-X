@@ -27,7 +27,7 @@ test("sign up, verify, log in, and log out", async ({ page }) => {
   await expectHeading(page, t.logIn.title);
 
   await logIn(page, email);
-  await expectHeading(page, messages.AppPage.title);
+  await expectHeading(page, messages.Profile.title);
 
   await button(page, t.logOut).click();
   await expectHeading(page, t.logIn.title);
@@ -41,7 +41,7 @@ test("stores only what we need", async ({ page }) => {
   const before = Date.now();
   await signUpAndVerify(page, email);
   await logIn(page, email);
-  await expectHeading(page, messages.AppPage.title);
+  await expectHeading(page, messages.Profile.title);
 
   const user = await findUser(email);
   expect(user?.dateOfBirth).toEqual(new Date("1990-05-20T00:00:00Z"));
@@ -104,7 +104,7 @@ test.describe("unverified users", () => {
     await page.goto(linkIn(verification));
     await button(page, t.verifyEmail.submit).click();
     await page.getByRole("link", { name: t.verifyEmail.continue }).click();
-    await expectHeading(page, messages.AppPage.title);
+    await expectHeading(page, messages.Profile.title);
   });
 });
 
@@ -150,7 +150,7 @@ test.describe("password reset", () => {
     await signUpAndVerify(page, email);
     const otherPage = await (await browser.newContext()).newPage();
     await logIn(otherPage, email);
-    await expectHeading(otherPage, messages.AppPage.title);
+    await expectHeading(otherPage, messages.Profile.title);
 
     await requestReset(page, email);
     await requestReset(page, email);
@@ -164,7 +164,7 @@ test.describe("password reset", () => {
     await logIn(page, email, PASSWORD);
     await expect(page.getByText(t.formErrors.wrongCredentials)).toBeVisible();
     await logIn(page, email, NEW_PASSWORD);
-    await expectHeading(page, messages.AppPage.title);
+    await expectHeading(page, messages.Profile.title);
 
     // Neither the used link nor the one still in the inbox works any more.
     for (const reset of [firstReset, secondReset]) {

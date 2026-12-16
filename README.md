@@ -24,7 +24,8 @@ Adults (18+) who:
 ## Planned Features
 
 - [x] Accounts, login, email verification
-- [ ] Detailed profile (values, worldview, goals, deal-breakers)
+- [x] Detailed profile (values, worldview, goals, deal-breakers)
+- [x] Account deletion
 - [ ] Readiness onboarding questionnaire
 - [ ] Compatibility matching engine
 - [ ] Messaging between mutual matches
