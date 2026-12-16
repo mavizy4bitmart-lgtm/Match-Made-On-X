@@ -14,6 +14,30 @@ import {
   SearchArea,
 } from "@/generated/prisma/enums";
 import { MINIMUM_AGE } from "@/lib/auth/age";
+import type {
+  FaithAnswers,
+  PlainAnswers,
+  SeekingAnswers,
+} from "@/lib/profile/validation";
+import type { ReadinessAnswers } from "@/lib/readiness/validation";
+
+type AllAnswers<T> = T extends unknown ? (answers: T) => void : never;
+/** Every answer that needs no separate consent, from all the sections together. */
+type Plain =
+  AllAnswers<PlainAnswers> extends (answers: infer All) => void ? All : never;
+
+export interface DemoPerson {
+  id: string;
+  email: string;
+  age: number;
+  plain: Partial<Plain>;
+  /** Null: they haven't reached this part of the profile. */
+  seeking: SeekingAnswers | null;
+  faith: FaithAnswers | null;
+  showsFaith: boolean;
+  /** Null: they haven't answered the questionnaire. */
+  readiness: (ReadinessAnswers & { daysAgo: number }) | null;
+}
 
 type Row = [
   name: string,
@@ -94,6 +118,13 @@ const WORDS_FOR_OTHER = "Candomblé";
 const pick = <T>(options: readonly T[], n: number): T =>
   options[n % options.length];
 
+// example.test can never belong to anyone, so no email can reach a real person.
+const emailOf = (id: string) => `${id}@example.test`;
+
+const aboutText = (hobby: string) =>
+  `This is a demo profile, not a real person. I enjoy ${hobby}.`;
+const LOOKING_FOR = "Demo text: someone kind who is ready to build a home.";
+
 /** Most people here seek one other gender. Some seek their own, or several. */
 function seekingFor(gender: Gender, n: number): Gender[] {
   if (gender === "NON_BINARY") return ["WOMAN", "MAN", "NON_BINARY"];
@@ -120,9 +151,23 @@ const HOBBIES = [
   "dancing at family weddings",
 ];
 
+const PASSING = {
+  currentStatus: "SINGLE",
+  relationshipGoal: "MARRIAGE",
+  marriageTimeline: "ONE_TO_TWO_YEARS",
+  readyForExclusivity: true,
+  familyInvolvement: "SOMEWHAT",
+  premaritalCounseling: "MAYBE",
+  acceptsStandards: true,
+} satisfies ReadinessAnswers;
+
+const demoId = (number: number) => `demo-${String(number).padStart(2, "0")}`;
+
+/** People with a complete profile who passed the readiness questionnaire. */
 export const DEMO_PROFILES = ROWS.map(
   ([name, gender, age, country, city, languages, faith], n) => ({
-    id: `demo-${String(n + 1).padStart(2, "0")}`,
+    id: demoId(n + 1),
+    email: emailOf(demoId(n + 1)),
     age,
     plain: {
       displayName: `Demo ${name}`,
@@ -134,8 +179,8 @@ export const DEMO_PROFILES = ROWS.map(
       hasChildren: pick(HISTORY, n) !== "NEVER_MARRIED" && n % 2 === 0,
       wantsChildren: age > 48 ? ("NO" as const) : pick(WANTS_CHILDREN, n),
       willingToRelocate: pick(RELOCATE, n),
-      aboutMe: `This is a demo profile, not a real person. I enjoy ${pick(HOBBIES, n)}.`,
-      lookingFor: "Demo text: someone kind who is ready to build a home.",
+      aboutMe: aboutText(pick(HOBBIES, n)),
+      lookingFor: LOOKING_FOR,
       ageMin: Math.max(MINIMUM_AGE, age - 9),
       ageMax: age + 10,
       searchArea: pick(
@@ -154,13 +199,112 @@ export const DEMO_PROFILES = ROWS.map(
     /** Every fourth person shares their faith but keeps it hidden. */
     showsFaith: faith !== null && n % 4 !== 3,
     readiness: {
-      currentStatus: "SINGLE" as const,
-      relationshipGoal: "MARRIAGE" as const,
+      ...PASSING,
       marriageTimeline: pick(Object.values(MarriageTimeline), n),
-      readyForExclusivity: true,
       familyInvolvement: pick(Object.values(FamilyInvolvement), n >> 1),
-      premaritalCounseling: "MAYBE" as const,
-      acceptsStandards: true,
+      daysAgo: 0,
     },
   }),
-);
+) satisfies DemoPerson[];
+
+/** The only demo person with a password. It comes from SEED_DEMO_PASSWORD. */
+export const DEMO_LOGIN = {
+  id: "demo-login",
+  email: emailOf("demo"),
+  age: 34,
+  plain: {
+    displayName: "Demo Elias",
+    gender: "MAN",
+    country: "CA",
+    city: "Montreal",
+    languages: ["en", "fr", "ar"],
+    relationshipHistory: "NEVER_MARRIED",
+    hasChildren: false,
+    wantsChildren: "YES",
+    willingToRelocate: "YES",
+    education: "BACHELOR",
+    occupation: "Carpenter",
+    aboutMe: aboutText("woodwork, long dinners, and bad puns"),
+    lookingFor: LOOKING_FOR,
+    ageMin: 27,
+    ageMax: 42,
+    searchArea: "ANYWHERE",
+    acceptedLanguages: ["en", "fr", "ar"],
+  },
+  seeking: { genders: ["WOMAN"] },
+  faith: {
+    faith: "CHRISTIAN",
+    faithOther: null,
+    importance: "SOMEWHAT",
+    acceptedFaiths: [],
+  },
+  showsFaith: true,
+  readiness: { ...PASSING, daysAgo: 7 },
+} satisfies DemoPerson;
+
+const outsideMatching = (
+  number: number,
+  name: string,
+  readiness: DemoPerson["readiness"],
+): DemoPerson => ({
+  id: demoId(number),
+  email: emailOf(demoId(number)),
+  age: 33,
+  plain: {
+    displayName: `Demo ${name}`,
+    gender: "WOMAN",
+    country: "CA",
+    city: "Halifax",
+    languages: ["en", "fr"],
+    relationshipHistory: "NEVER_MARRIED",
+    hasChildren: false,
+    wantsChildren: "YES",
+    willingToRelocate: "YES",
+    aboutMe: aboutText("testing who may enter matching"),
+    lookingFor: LOOKING_FOR,
+    ageMin: 25,
+    ageMax: 45,
+    searchArea: "ANYWHERE",
+  },
+  seeking: { genders: ["MAN"] },
+  faith: null,
+  showsFaith: false,
+  readiness,
+});
+
+/**
+ * One person for each way of being kept out of matching. Only that keeps them
+ * from being suggested to the demo login: they fit in every other way.
+ */
+export const DEMO_OUTSIDE_MATCHING = {
+  waiting: outsideMatching(61, "Wren", {
+    ...PASSING,
+    currentStatus: "SEPARATED",
+    daysAgo: 5,
+  }),
+  mayRetake: outsideMatching(62, "Odile", {
+    ...PASSING,
+    relationshipGoal: "NOT_SURE",
+    readyForExclusivity: false,
+    daysAgo: 45,
+  }),
+  reconfirm: outsideMatching(63, "Juniper", { ...PASSING, daysAgo: 400 }),
+  unanswered: outsideMatching(64, "Solveig", null),
+  unfinishedProfile: {
+    ...outsideMatching(65, "Petra", null),
+    plain: {
+      displayName: "Demo Petra",
+      gender: "WOMAN",
+      country: "CA",
+      city: "Halifax",
+      languages: ["en"],
+    },
+    seeking: null,
+  },
+} satisfies Record<string, DemoPerson>;
+
+export const DEMO_PEOPLE: DemoPerson[] = [
+  ...DEMO_PROFILES,
+  DEMO_LOGIN,
+  ...Object.values(DEMO_OUTSIDE_MATCHING),
+];

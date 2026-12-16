@@ -14,9 +14,12 @@
     "format:check": "prettier --check .",
     "typecheck": "next typegen && tsc --noEmit",
     "seed": "JITI_TSCONFIG_PATHS=true jiti prisma/seed.ts",
+    "demo:reset": "npm run seed -- --reset",
     "test": "vitest run",
     "pretest:e2e": "playwright install chromium",
     "test:e2e": "playwright test",
+    "prescreenshots": "playwright install chromium",
+    "screenshots": "playwright test --config playwright.screenshots.config.ts",
     "postinstall": "prisma generate"
   },
   "dependencies": {

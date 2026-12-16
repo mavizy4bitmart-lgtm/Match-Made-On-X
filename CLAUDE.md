@@ -17,8 +17,9 @@ A dating web app for adults ready for marriage-oriented relationships, open to e
 
 ```text
 .github/workflows/ci.yml   # checks run on every pull request and push to main
-docs/                      # decisions.md (why we chose things), privacy.md
-e2e/                       # Playwright tests; support/ holds their helpers
+docs/                      # decisions.md (why we chose things), privacy.md, roadmap-issues.md
+  screenshots/             # pictures for the README; made by npm run screenshots
+e2e/                       # Playwright tests; support/ holds their helpers; screenshots.ts is not a test
 messages/                  # UI text, one JSON file per language (en.json is the source)
 prisma/                    # schema.prisma, migrations, and demo data (seed.ts)
 src/
@@ -44,6 +45,7 @@ src/
   instrumentation.ts       # checks environment variables at startup
   proxy.ts                 # language routing
 docker-compose.yml         # local PostgreSQL
+playwright.config.ts       # browser tests; playwright.screenshots.config.ts is for screenshots
 prisma7.config.ts          # Prisma settings
 ```
 
@@ -60,6 +62,8 @@ prisma7.config.ts          # Prisma settings
 - Save faith and "who I want to meet" only through `src/lib/profile/consent.ts`, which checks consent
 - Import `Link` and `redirect` from `@/i18n/navigation`, not from Next.js
 - To add an environment variable, update `src/lib/env.ts`, `.env.example`, and `.github/workflows/ci.yml`
+- Demo people must be clearly fake: names start with "Demo" and emails end in `@example.test`
+- Only `demo@example.test` can log in; its password is `SEED_DEMO_PASSWORD` in `.env`
 - To add a language, follow the steps at the top of `src/i18n/routing.ts`
 
 ## How We Work
@@ -140,7 +144,9 @@ npm run typecheck        # type check
 npm run build            # production build
 npm run start            # run the production build
 npx prisma migrate dev   # create/apply DB migrations
-npm run seed             # add or refresh 60 demo people in the local database
+npm run demo:reset       # delete everything in the local database, then add the demo data
+npm run seed             # add or refresh only the demo people and their conversations
+npm run screenshots      # retake docs/screenshots: uses port 3200 and a separate database
 npx prisma generate      # regenerate the Prisma client after a schema change
 ```
 

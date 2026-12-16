@@ -39,6 +39,7 @@ jobs:
       BETTER_AUTH_SECRET: ci-only-secret-that-protects-nothing-real
       BETTER_AUTH_URL: http://localhost:3000
       EMAIL_TRANSPORT: console
+      SEED_DEMO_PASSWORD: ci-only-demo-password
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -50,6 +51,8 @@ jobs:
       - run: npm run format:check
       - run: npm run typecheck
       - run: npm run test
+      # The README's setup command, on the empty database above.
+      - run: npm run demo:reset
       - run: npm run build
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
