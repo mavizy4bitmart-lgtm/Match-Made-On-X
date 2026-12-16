@@ -37,9 +37,6 @@ export default async function AppPage({
     <main>
       <h1>{t("title")}</h1>
       {result && <p role="status">{tMatching(`results.${result}`)}</p>}
-      <p>
-        <Link href="/app/matches">{t("matches")}</Link>
-      </p>
 
       {suggestions.length > 0 ? (
         <>

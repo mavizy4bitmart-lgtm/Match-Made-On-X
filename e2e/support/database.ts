@@ -120,6 +120,50 @@ export function findSuggestions(email: string) {
   return withDb((db) => db.suggestion.findMany({ where: { user: { email } } }));
 }
 
+/** Matches two people directly, with any messages already sent. Returns the match's ID. */
+export function addMatch(
+  emails: [string, string],
+  messages: { from: string; body: string }[] = [],
+): Promise<string> {
+  return withDb(async (db) => {
+    const people = await db.user.findMany({
+      where: { email: { in: emails } },
+      select: { id: true, email: true },
+    });
+    const [firstUserId, secondUserId] = people.map(({ id }) => id).sort();
+    const idOf = new Map(people.map(({ id, email }) => [email, id]));
+    const { id } = await db.match.create({
+      data: {
+        firstUserId,
+        secondUserId,
+        messageCount: messages.length,
+        messages: {
+          create: messages.map(({ from, body }, i) => ({
+            number: i + 1,
+            senderId: idOf.get(from)!,
+            body,
+          })),
+        },
+      },
+    });
+    return id;
+  });
+}
+
+/** Every match this person has ever had, with its messages in order. */
+export function findMatches(email: string) {
+  return withDb((db) =>
+    db.match.findMany({
+      where: { OR: [{ firstUser: { email } }, { secondUser: { email } }] },
+      include: { messages: { orderBy: { number: "asc" } } },
+    }),
+  );
+}
+
+export function findMessages(matchId: string) {
+  return withDb((db) => db.message.findMany({ where: { matchId } }));
+}
+
 /** Stands in for waiting until tomorrow. */
 export function moveSuggestionsToYesterday(email: string) {
   return withDb((db) =>
@@ -184,6 +228,10 @@ export function countUserData(userId: string): Promise<number> {
       db.suggestion.count({
         where: { OR: [where, { candidateId: userId }] },
       }),
+      db.match.count({
+        where: { OR: [{ firstUserId: userId }, { secondUserId: userId }] },
+      }),
+      db.message.count({ where: { senderId: userId } }),
       db.verification.count({ where: { value: { contains: userId } } }),
     ]);
     return counts.reduce((sum, count) => sum + count, 0);

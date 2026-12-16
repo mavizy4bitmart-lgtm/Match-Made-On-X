@@ -10,8 +10,13 @@
   "AppPage": {
     "title": "Today's suggestions",
     "profile": "View or edit your profile",
-    "readiness": "View or update your readiness answers",
-    "matches": "Your matches"
+    "readiness": "View or update your readiness answers"
+  },
+  "MainNav": {
+    "label": "Main",
+    "suggestions": "Suggestions",
+    "matches": "Matches",
+    "profile": "Profile"
   },
   "Matching": {
     "intro": "Up to {max} people a day, so you can give each one real thought. If you don't answer, they may be suggested again another day.",
@@ -39,7 +44,12 @@
       "title": "Your matches",
       "intro": "You and each of these people like each other.",
       "none": "No matches yet. When you and someone else like each other, they'll appear here.",
-      "back": "Back to today's suggestions"
+      "back": "Back to today's suggestions",
+      "messages": "Messages with <name></name>",
+      "results": {
+        "unmatched": "You unmatched. Neither of you can message the other again.",
+        "unavailable": "That conversation isn't available."
+      }
     },
     "reasons": {
       "bothWantChildren": "You both want children",
@@ -53,6 +63,43 @@
       "willingToRelocate": "At least one of you is willing to relocate",
       "agesFit": "You're in each other's preferred age range",
       "locationsFit": "Where you live suits you both"
+    }
+  },
+  "Messaging": {
+    "title": "Conversation",
+    "back": "Back to your matches",
+    "messages": "Messages",
+    "unread": "{count, number} unread",
+    "showOlder": "Show older messages",
+    "from": "{name} wrote:",
+    "fromYou": "You wrote:",
+    "announce": "{name} wrote: {message}",
+    "write": "Write a message",
+    "send": "Send",
+    "unavailable": "This conversation isn't available any more.",
+    "safety": {
+      "title": "Stay safe",
+      "money": "Never send money, whatever the reason.",
+      "public": "Meet in a public place.",
+      "inApp": "Keep talking here until you trust them."
+    },
+    "errors": {
+      "empty": "Write something first.",
+      "tooLong": "Your message is too long. The limit is {max, number} characters.",
+      "invalid": "Your message has hidden characters that we can't accept. Try typing it again.",
+      "tooMany": "You're sending messages very quickly. Wait a minute, then try again.",
+      "failed": "Your message wasn't sent. Check your connection, then try again."
+    },
+    "problems": {
+      "offline": "We can't check for new messages right now. We'll keep trying.",
+      "olderFailed": "We couldn't load older messages. Try again."
+    },
+    "unmatch": {
+      "link": "Unmatch",
+      "title": "Unmatch",
+      "body": "This closes your conversation with <name></name> for both of you. Neither of you can read it or message the other again, and you won't be suggested to each other. You can't undo it.",
+      "submit": "Unmatch for good",
+      "back": "Keep the match"
     }
   },
   "Profile": {
@@ -411,13 +458,13 @@
     },
     "deleteAccount": {
       "title": "Delete your account",
-      "body": "This permanently deletes your account, your profile, and all of your answers. You can't undo it.",
+      "body": "This permanently deletes your account, your profile, all of your answers, and your matches. Every conversation you had is deleted for both people. You can't undo it.",
       "submit": "Delete my account forever",
       "back": "Keep my account"
     },
     "accountDeleted": {
       "title": "Your account is deleted",
-      "body": "Your account, profile, and answers are gone.",
+      "body": "Your account, profile, answers, matches, and messages are gone.",
       "home": "Go to the home page"
     }
   },

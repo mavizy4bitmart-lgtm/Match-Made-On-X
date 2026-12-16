@@ -15,6 +15,43 @@ To add one, copy this shape:
 
 ---
 
+## 2026-12-16: New messages arrive by polling
+
+**What:** An open conversation asks the server for newer messages every 4 seconds, and the navigation checks the unread count every 30 seconds. Both stop while the tab is hidden and slow down after errors.
+**Why:** It works on any host, needs no new dependency, and every check repeats the permission rule, so unmatching takes effect at once.
+**Alternatives:** Server-sent events: near instant, but many hosts cut long connections, and servers need a way to signal each other. WebSockets: Next.js can't serve them, so they need a separate server or an outside company that would handle private messages.
+**Trade-off:** Up to 4 seconds of delay, and about 15 small requests a minute for each open conversation.
+**Why route handlers:** Next.js runs Server Actions one at a time, so polling with them would hold up sending.
+**Revisit when:** We have chosen a host, or polling is a noticeable share of the server's load. "Newer than message 41" works the same way with server-sent events.
+
+## 2026-12-16: A match is stored, and is also the conversation
+
+**What:** The second of two likes creates one `match` row, which holds the conversation. This replaces "A match is two likes, not a stored record" below.
+**One per pair:** The row keeps the two user IDs in order, under a unique index and a database check. `decide` locks both profiles before saving a like, so two likes at the same moment make one match.
+**Message numbers:** Messages are numbered 1, 2, 3 within each conversation. Order, paging, "what's new", and unread counts all use the number, so clocks don't matter. Taking the next number also checks the permission and locks the match, so no message can arrive after an unmatch.
+**Permission:** `activeMatchOf` in `src/lib/messaging/access.ts` is the only rule, and every query includes it. A closed conversation, someone else's, and one that never existed all get the same answer.
+**Alternatives:** A separate conversation table beside matches worked out from likes. Two places could then disagree about who is matched.
+
+## 2026-12-16: Unmatching closes a conversation for good
+
+**What:** Either person can unmatch. From then on neither can read or send, and the other person is told only that the conversation isn't available. Their likes stay saved, so they are never suggested to each other again.
+**The messages stay in the database,** where nobody can open them, so that the coming reporting feature can act on abuse followed by an unmatch.
+**Alternatives:** Deleting the messages at once, which stores less but lets people erase evidence. Leaving the conversation readable, which keeps someone's words in front of a person they chose to leave.
+**Revisit when:** We build reporting. It must set how long closed conversations are kept.
+
+## 2026-12-16: Deleting an account deletes whole conversations
+
+**What:** The person's matches go with the account, and every message in them, including the other person's.
+**Why:** The conversation is closed, so nobody could read the remaining half. Replies can also quote or describe the person who left.
+**Alternatives:** Keeping the other person's messages, which would be stored with no use.
+**Trade-off:** Someone can erase evidence by deleting their account. Reports will need their own copy of what they are about.
+
+## 2026-12-16: Limits on messages
+
+**What:** 2,000 characters. 20 messages a minute per person, and 100 a minute per IP address. Links are shown as plain text. Reading and sending need a current readiness pass, like the rest of `/app`.
+**Why:** The limits leave room for a real conversation but slow down mass messages. A scam link shouldn't be one tap away.
+**Trade-off:** Someone whose readiness lapses can still receive messages, but can't see them until they are ready again. Their match isn't told.
+
 ## 2026-12-16: Who can be suggested to whom
 
 **What:** Both people must pass every filter for each other: gender, age range, where to look, relocation, and deal-breakers. The rules are in `src/lib/matching/filters.ts`, apart from the score. They run again every time the list is shown and when someone clicks Like.
@@ -69,6 +106,7 @@ To add one, copy this shape:
 
 ## 2026-12-16: A match is two likes, not a stored record
 
+**Replaced** the same day by "A match is stored, and is also the conversation" above.
 **What:** The `suggestion` table holds one row for each person shown to another, with their like or pass. Two people match when each has liked the other. Matches stay if someone's answers change later.
 **Why:** Nothing can disagree, and two people liking each other at the same moment can't be missed.
 **Alternatives:** A `match` table, which needs locking to handle likes made at the same moment.

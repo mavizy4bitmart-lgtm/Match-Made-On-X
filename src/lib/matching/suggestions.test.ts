@@ -1,5 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { Decision } from "@/generated/prisma/enums";
+import { unmatch } from "@/lib/messaging/conversation";
+import {
+  makeMessagingTables,
+  type MessagingTables,
+} from "@/lib/messaging/test-tables";
 import { findMatches } from "./matches";
 import type { Account } from "./person";
 import { DAILY_LIMIT, decide, prepareToday } from "./suggestions";
@@ -19,7 +24,9 @@ interface Row {
 const store = vi.hoisted(() => ({
   accounts: [] as Account[],
   rows: [] as Row[],
+  tables: null as unknown,
 }));
+const tables = () => store.tables as MessagingTables;
 
 vi.mock("@/lib/db", () => {
   type Where = Record<string, unknown>;
@@ -54,6 +61,12 @@ vi.mock("@/lib/db", () => {
   const db = {
     $queryRaw: async () => [],
     $transaction: (work: (tx: unknown) => unknown) => work(db),
+    get match() {
+      return tables().match;
+    },
+    get message() {
+      return tables().message;
+    },
     user: {
       findUnique: async ({ where }: { where: { id: string } }) =>
         account(where.id),
@@ -129,6 +142,9 @@ async function answerFirst(decision: Decision, now = NOW): Promise<string> {
 
 beforeEach(() => {
   store.rows = [];
+  store.tables = makeMessagingTables((id) =>
+    store.accounts.find((person) => person.id === id),
+  );
   store.accounts = [
     me(),
     ...Array.from({ length: 12 }, (_, i) => manAged(30, `man-${i}`)),
@@ -242,7 +258,15 @@ describe("liking and passing", () => {
     const mine = await suggestionOf("me");
     const his = await suggestionOf("him");
     expect(await decide("me", mine, "LIKED", NOW)).toBe("liked");
+    expect(tables().matches).toEqual([]);
     expect(await decide("him", his, "LIKED", NOW)).toBe("matched");
+    // One row, whoever said yes last, with the lower ID first.
+    expect(tables().matches).toMatchObject([
+      { firstUserId: "him", secondUserId: "me", closedAt: null },
+    ]);
+    for (const person of ["me", "him"]) {
+      expect(await findMatches(person)).toHaveLength(1);
+    }
   });
 
   it("makes no match when one person passes", async () => {
@@ -250,6 +274,21 @@ describe("liking and passing", () => {
     const his = await suggestionOf("him");
     expect(await decide("me", mine, "LIKED", NOW)).toBe("liked");
     expect(await decide("him", his, "PASSED", NOW)).toBe("passed");
+    expect(tables().matches).toEqual([]);
+  });
+
+  it("never suggests two people again after they unmatch", async () => {
+    const mine = await suggestionOf("me");
+    const his = await suggestionOf("him");
+    await decide("me", mine, "LIKED", NOW);
+    await decide("him", his, "LIKED", NOW);
+    expect(await unmatch("me", tables().matches[0].id)).toBe("unmatched");
+
+    for (const person of ["me", "him"]) {
+      expect(await findMatches(person)).toEqual([]);
+      expect(await namesOn(NOW, person)).toEqual([]);
+      expect(await namesOn(TOMORROW, person)).toEqual([]);
+    }
   });
 
   it("works only on your own suggestions", async () => {
@@ -275,23 +314,49 @@ describe("liking and passing", () => {
 });
 
 describe("the list of matches", () => {
-  const like = (userId: string, candidateId: string, day: number): Row => ({
-    id: `${userId}>${candidateId}`,
-    userId,
-    candidateId,
-    suggestedOn: new Date(0),
-    decision: "LIKED",
-    decidedAt: new Date(Date.UTC(2026, 5, day)),
+  const day = (date: number) => new Date(Date.UTC(2026, 5, date));
+  const names = async () =>
+    (await findMatches("me")).map((m) => m.card.displayName);
+
+  async function like(userId: string, candidateId: string, date: number) {
+    const id = `${userId}>${candidateId}`;
+    store.rows.push({
+      id,
+      userId,
+      candidateId,
+      suggestedOn: new Date(0),
+      decision: null,
+      decidedAt: null,
+    });
+    await decide(userId, id, "LIKED", day(date));
+  }
+
+  beforeEach(async () => {
+    for (const person of store.accounts) person.readiness!.answeredAt = day(1);
+    await like("me", "man-1", 1);
+    await like("man-2", "me", 4);
+    await like("me", "man-2", 5);
+    await like("man-1", "me", 9);
   });
 
   it("puts the newest match first, dated by the second like", async () => {
-    store.rows = [
-      like("me", "man-1", 1),
-      like("man-1", "me", 9),
-      like("me", "man-2", 5),
-      like("man-2", "me", 4),
-    ];
-    const names = (await findMatches("me")).map((m) => m.card.displayName);
-    expect(names).toEqual(["man-1", "man-2"]);
+    expect(await names()).toEqual(["man-1", "man-2"]);
+    expect(tables().matches.map((match) => match.createdAt)).toEqual([
+      day(5),
+      day(9),
+    ]);
+  });
+
+  it("moves a match up when a message arrives", async () => {
+    const [match] = tables().matches;
+    tables().messages.push({
+      matchId: match.id,
+      number: 1,
+      senderId: "man-2",
+      body: "Hello",
+      sentAt: day(10),
+    });
+    match.messageCount = 1;
+    expect(await names()).toEqual(["man-2", "man-1"]);
   });
 });

@@ -28,7 +28,7 @@ Adults (18+) who:
 - [x] Account deletion
 - [x] Readiness onboarding questionnaire
 - [x] Compatibility matching: daily suggestions, likes, and matches
-- [ ] Messaging between mutual matches
+- [x] Messaging between mutual matches, and unmatching
 - [ ] Safety tools (report, block, photo/ID verification)
 - [ ] Admin moderation dashboard
 
